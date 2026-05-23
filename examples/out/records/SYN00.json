@@ -1,0 +1,20 @@
+{
+  "metadata": {
+    "name": "SYN00",
+    "event": "Synth-0",
+    "station": "S0",
+    "Mw": 6.204680070645805,
+    "Rjb": 10.130623244682123,
+    "Rrup": 0.0,
+    "vs30": 200.0,
+    "faulting": "strike-slip",
+    "PGA_g": 0.3156758243089381,
+    "PGV_cms": 0.0,
+    "duration_D595": 13.540000000000001,
+    "database": "synthetic"
+  },
+  "scale_factor": 2.9449,
+  "dt": 0.01,
+  "duration": 25.0,
+  "PGA_g": 0.9296337350073918
+}

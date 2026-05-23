@@ -1,0 +1,79 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "seismicrecordsjm"
+version = "1.2.0"
+description = "Seleccion y escalado de registros sismicos (EC8, ASCE 7-22, NSR-10)"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Jesus Murgas", email = "jesusmurgass99@gmail.com" }]
+license = { text = "MIT" }
+keywords = ["seismic", "ground-motion", "scaling", "response-spectrum", "EC8", "ASCE7"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = ["numpy>=1.24", "jmstructural-common"]
+
+[project.optional-dependencies]
+api = ["fastapi>=0.110", "uvicorn>=0.27", "pydantic>=2.5"]
+test = [
+    "pytest>=8.0",
+    "pytest-cov>=4.1",
+    "pytest-timeout>=2.2",
+    "hypothesis>=6.100",
+    "httpx>=0.27",
+]
+ui = ["matplotlib>=3.8"]
+
+[project.urls]
+Homepage = "https://github.com/jesusmurgas/SeismicRecordsJm"
+
+[tool.setuptools.packages.find]
+include = ["seismicrecordsjm*"]
+exclude = ["tests*", "examples*"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "-ra --strict-markers"
+testpaths = ["tests"]
+markers = [
+    "unit: unit tests (fast, isolated)",
+    "integration: integration tests across modules",
+    "slow: tests that take noticeable time",
+    "property: property-based hypothesis tests",
+    "dynamicsjm: tests that require dynamicsjm bridge",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["seismicrecordsjm"]
+omit = [
+    "seismicrecordsjm/visualization.py",
+    "seismicrecordsjm/export.py",
+    "seismicrecordsjm/_brand.py",
+    "seismicrecordsjm/database.py",
+    "seismicrecordsjm/parsers/esm.py",
+    "seismicrecordsjm/parsers/csv_parser.py",
+    "seismicrecordsjm/integration/*",
+    "seismicrecordsjm/api/*",
+]
+
+[tool.coverage.report]
+fail_under = 75
+show_missing = true
+skip_covered = false
+exclude_lines = [
+    "pragma: no cover",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+]
+
+[tool.uv.sources]
+jmstructural-common = { workspace = true }

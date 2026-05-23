@@ -1,0 +1,23 @@
+{
+  "el_centro": {
+    "dt": 0.02,
+    "n_points": 2688,
+    "duration_s": 53.74,
+    "PGA_m_s2": 3.4211137959,
+    "PGA_g": 0.34873739,
+    "units": "m/s^2",
+    "source": "Imperial Valley 1940-05-18, El Centro NS \u2014 canonical record",
+    "source_url": "https://www.vibrationdata.com/elcentro_NS.dat",
+    "source_format": "two columns: time (s), accel (g)",
+    "sha256_16": "6c60eb0043a0fb63",
+    "damping": 0.05,
+    "hw1_PGA_m_s2_reference": 3.42,
+    "matches_hw1_pga": true
+  },
+  "laquila": {
+    "available": false,
+    "reason": "No canonical L'Aquila record could be downloaded automatically; the HW1 student used a private MATLAB record file (LAquila.m) not distributed with the deliverable. Test will skip until a record is provided.",
+    "hw1_PGA_m_s2_reference": 2.54,
+    "damping": 0.05
+  }
+}

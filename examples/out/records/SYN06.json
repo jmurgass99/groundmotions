@@ -1,0 +1,20 @@
+{
+  "metadata": {
+    "name": "SYN06",
+    "event": "Synth-6",
+    "station": "S6",
+    "Mw": 6.805936622040445,
+    "Rjb": 41.653854601861006,
+    "Rrup": 0.0,
+    "vs30": 270.0,
+    "faulting": "strike-slip",
+    "PGA_g": 0.12598481230483866,
+    "PGV_cms": 0.0,
+    "duration_D595": 14.66,
+    "database": "synthetic"
+  },
+  "scale_factor": 4.0,
+  "dt": 0.01,
+  "duration": 25.0,
+  "PGA_g": 0.5039392492193546
+}
