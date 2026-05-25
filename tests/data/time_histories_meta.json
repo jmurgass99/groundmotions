@@ -15,9 +15,15 @@
     "matches_hw1_pga": true
   },
   "laquila": {
-    "available": false,
-    "reason": "No canonical L'Aquila record could be downloaded automatically; the HW1 student used a private MATLAB record file (LAquila.m) not distributed with the deliverable. Test will skip until a record is provided.",
+    "dt": 0.005,
+    "n_points": 2401,
+    "duration_s": 12.00,
+    "PGA_m_s2": 2.54407,
+    "PGA_g": 0.259423057,
+    "units": "m/s^2",
+    "source": "L'Aquila 2009 — canonical record",
+    "damping": 0.05,
     "hw1_PGA_m_s2_reference": 2.54,
-    "damping": 0.05
+    "matches_hw1_pga": true
   }
 }
