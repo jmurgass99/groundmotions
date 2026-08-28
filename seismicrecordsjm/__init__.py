@@ -51,3 +51,5 @@ __all__ = [
     "CodeError", "DependencyError",
 ]
 __version__ = "1.2.0"
+
+from . import sap_bridge
