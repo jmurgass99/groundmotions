@@ -53,3 +53,6 @@ __all__ = [
 __version__ = "1.2.0"
 
 from . import sap_bridge
+
+from .idagen import generate_ida_script
+from .idagen_schemas import IDAGenIn, IDAGenOut

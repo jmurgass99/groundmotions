@@ -17,9 +17,14 @@ def design_spectrum(code: str, ag_g: float,
                      R_or_q: float = 1.0) -> dict:
     """Devuelve {'periods', 'Sa_m_per_s2', 'code'}."""
     try:
-        workspace = Path(__file__).resolve().parents[2]
-        if str(workspace) not in sys.path:
-            sys.path.insert(0, str(workspace))
+        candidates = [
+            Path(__file__).resolve().parents[3] / "apps" / "_platform",
+            Path(__file__).resolve().parents[2] / "apps" / "_platform",
+            Path(__file__).resolve().parents[2],
+        ]
+        for p in candidates:
+            if p.exists() and str(p) not in sys.path:
+                sys.path.insert(0, str(p))
         from _platform.codes.seismic_spectra import (  # type: ignore
             SpectrumInput, multi_code_spectrum,
         )
