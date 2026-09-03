@@ -80,7 +80,8 @@ RENADIC_RECORDS: list[CatalogEntry] = [
 def load_renadic_dat(path: str | Path,
                      entry: CatalogEntry | None = None,
                      has_time: bool = True,
-                     component: int = 0) -> SeismicRecord:
+                     component: int = 0,
+                     dt: float | None = None) -> SeismicRecord:
     """Parse a RENADIC .DAT accelerogram.
 
     Parameters
@@ -132,17 +133,39 @@ def load_renadic_dat(path: str | Path,
         if component >= arr.shape[1]:
             component = 0
         a = arr[:, component]
-        dt = dt_hint or 0.005
-        t = np.arange(a.size) * dt
+        # El paso de muestreo NO se inventa. Antes: `dt = dt_hint or 0.005`.
+        # Medido sobre un registro de dt real 0.01 leido como 0.005: el pico
+        # espectral se movia de T = 1.25 s a T = 0.60 s y el error en Sa iba de
+        # -74.8 % a +174.8 % (|medio| 61.2 %). Y `Sa_max` apenas cambiaba
+        # (-0.9 %), asi que una comprobacion de amplitud no lo veia: lo que se
+        # desplaza es a que estructura ataca el registro.
+        #
+        # El `or` ademas se tragaba un `dt = 0.0` explicito --dato malformado--
+        # convirtiendolo en 0.005, que es un dato distinto con aspecto de bueno.
+        paso = dt if dt is not None else dt_hint
+        if paso is None or paso <= 0.0:
+            raise ValueError(
+                f"{p}: has_time=False y no hay paso de tiempo utilizable "
+                f"(dt={dt!r}, cabecera DT={dt_hint!r}). Pasa `dt=` o anade una "
+                "linea de cabecera 'DT=...' al fichero. No se asume un valor "
+                "por defecto: un dt inventado desplaza el espectro entero."
+            )
+        t = np.arange(a.size) * paso
 
     meta = RecordMetadata(
         name=entry.name if entry else p.stem,
         event=entry.event if entry else "Unknown",
         station=entry.station if entry else "Unknown",
-        Mw=entry.Mw if entry else 0.0,
-        Rrup=entry.Rrup_km if entry else 0.0,
-        Rjb=entry.Rrup_km if entry else 0.0,
-        vs30=entry.Vs30_m_s if entry else 0.0,
+        Mw=entry.Mw if entry else None,
+        Rrup=entry.Rrup_km if entry else None,
+        # Rjb NO se rellena con Rrup, ni siquiera con catalogo. Son magnitudes
+        # distintas --Joyner-Boore es la horizontal a la proyeccion en superficie
+        # de la rotura, Rrup la distancia mas corta al plano-- y siempre
+        # Rjb <= Rrup. El catalogo RENADIC de este paquete solo trae Rrup_km;
+        # copiarlo sobrestima la distancia y excluye de la seleccion registros de
+        # campo cercano que si cumplian.
+        Rjb=None,
+        vs30=entry.Vs30_m_s if entry else None,
         faulting=entry.faulting if entry else "unknown",
         PGA_g=float(np.max(np.abs(a))),
         database="RENADIC",

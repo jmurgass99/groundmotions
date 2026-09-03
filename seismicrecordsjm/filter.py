@@ -88,15 +88,43 @@ class RecordFilter:
     faulting: list[str] | None = None
 
     # ----------------------------------------------------------------
+    def unknown_criteria(self, meta: RecordMetadata) -> tuple[str, ...]:
+        """Criterios que NO se pudieron comprobar por falta de dato.
+
+        No filtrar por lo desconocido es lo correcto, pero callarlo no: quien
+        selecciona registros para un ajuste espectral tiene que saber cuántos
+        entraron sin haberse podido comprobar contra su criterio.
+        """
+        faltan = []
+        for nombre, valor in (("Mw", meta.Mw), ("Rjb", meta.Rjb),
+                              ("Rrup", meta.Rrup), ("vs30", meta.vs30)):
+            if valor is None or valor <= 0:
+                faltan.append(nombre)
+        return tuple(faltan)
+
     def matches(self, meta: RecordMetadata) -> bool:
-        """Metadata-only filter (no time-history evaluation)."""
-        if not (self.Mw_min <= meta.Mw <= self.Mw_max):
+        """Metadata-only filter (no time-history evaluation).
+
+        Un dato DESCONOCIDO no filtra, y los cuatro metadatos sismológicos se
+        tratan igual. Antes no: `Rrup` y `vs30` llevaban guarda `> 0` ("no lo
+        sé, no filtro") pero `Mw` y `Rjb` no, así que un registro sin entrada de
+        catálogo --con los cuatro fabricados a 0.0-- **desaparecía de la
+        selección** al no pasar `Mw_min <= 0`, sin que nadie lo dijera. Mismo
+        fichero, criterios opuestos para la misma situación.
+
+        Lo desconocido no se filtra, pero se CUENTA: ver `unknown_criteria`.
+        """
+        if meta.Mw is not None and meta.Mw > 0 and not (
+                self.Mw_min <= meta.Mw <= self.Mw_max):
             return False
-        if not (self.Rjb_min <= meta.Rjb <= self.Rjb_max):
+        if meta.Rjb is not None and meta.Rjb > 0 and not (
+                self.Rjb_min <= meta.Rjb <= self.Rjb_max):
             return False
-        if meta.Rrup > 0 and not (self.Rrup_min <= meta.Rrup <= self.Rrup_max):
+        if meta.Rrup is not None and meta.Rrup > 0 and not (
+                self.Rrup_min <= meta.Rrup <= self.Rrup_max):
             return False
-        if meta.vs30 > 0 and not (self.vs30_min <= meta.vs30 <= self.vs30_max):
+        if meta.vs30 is not None and meta.vs30 > 0 and not (
+                self.vs30_min <= meta.vs30 <= self.vs30_max):
             return False
         if self.PGA_max_g > 0 and not (
             self.PGA_min_g <= meta.PGA_g <= self.PGA_max_g):

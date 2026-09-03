@@ -13,10 +13,15 @@ class RecordMetadata:
     name: str = "Unknown"
     event: str = "Unknown"
     station: str = "Unknown"
-    Mw: float = 0.0          # moment magnitude
-    Rjb: float = 0.0         # Joyner-Boore distance [km]
-    Rrup: float = 0.0        # rupture distance [km]
-    vs30: float = 0.0        # shear wave velocity [m/s]
+    # `None` = desconocido, NO cero. Un `Rrup = 0` significa SOBRE LA FALLA --el
+    # caso mas severo-- y un `Mw = 0` o un `vs30 = 0` son fisicamente imposibles.
+    # Estos cuatro alimentan la seleccion de registros y las relaciones de
+    # atenuacion: confundir "no lo se" con un valor extremo cambia que registros
+    # entran en un analisis.
+    Mw: float | None = None          # moment magnitude
+    Rjb: float | None = None         # Joyner-Boore distance [km]
+    Rrup: float | None = None        # rupture distance [km]
+    vs30: float | None = None        # shear wave velocity [m/s]
     faulting: str = "unknown" # 'strike-slip', 'reverse', 'normal', 'oblique'
     PGA_g: float = 0.0       # peak ground acceleration [g]
     PGV_cms: float = 0.0     # peak ground velocity [cm/s]
