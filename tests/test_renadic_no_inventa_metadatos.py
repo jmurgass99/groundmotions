@@ -60,8 +60,13 @@ from seismicrecordsjm.catalogs.renadic import load_renadic_dat
 def _escribe(tmp_path, nombre: str, a: np.ndarray, dt_cabecera: float | None):
     p = tmp_path / nombre
     cuerpo = "\n".join(f"{v: .6f}" for v in a)
-    p.write_text((f"# DT= {dt_cabecera}\n" if dt_cabecera else "") + cuerpo,
-                 encoding="utf-8")
+    # `is not None`, no `if dt_cabecera`: un 0.0 es falsy, y con la version
+    # ingenua el test de "dt = 0 no se traga" NO escribia la cabecera, asi que
+    # pasaba por la rama de "no hay dt" y nunca ejercitaba su propio caso. Lo
+    # destapo la mutacion "aceptar dt <= 0", que sobrevivio. Es el mismo patron
+    # que persigue este fichero, aparecido en su propio andamiaje.
+    cabecera = f"# DT= {dt_cabecera}\n" if dt_cabecera is not None else ""
+    p.write_text(cabecera + cuerpo, encoding="utf-8")
     return str(p)
 
 
