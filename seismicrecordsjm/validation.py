@@ -74,7 +74,17 @@ class EC8Validator:
         min_ratio_individual = float(np.min(Sa_matrix / Se_range)) if n > 0 else 0
         cr3_ok = min_ratio_individual >= 0.50
 
-        # Overall
+        # Overall. Solo los OBLIGATORIOS: EN 1998-1 §3.2.3.1 exige el minimo de
+        # registros y el 90 % de la media; el 50 % individual es una
+        # recomendacion, como declaran el docstring de este metodo ("3.
+        # (Optional)") y el README del paquete. Excluirlo es deliberado.
+        #
+        # Lo que faltaba era decirlo EN LA SALIDA: la clave se llama
+        # `all_criteria_ok` y agrega dos de los tres criterios que el propio
+        # diccionario publica. Quien leyera `cr3_individual_50pct_ok: False`
+        # junto a `all_criteria_ok: True` no tenia forma de saber si eso era
+        # correcto o un fallo. Ningun veredicto cambia; la distincion pasa de un
+        # README a los datos.
         overall_ok = cr1_ok and cr2_ok
 
         # T where mean falls below 0.9×Se
@@ -93,6 +103,10 @@ class EC8Validator:
             "cr3_min_ratio_individual": round(min_ratio_individual, 4),
             "deficit_periods": [round(t, 3) for t in deficit_T[:10]],
             "all_criteria_ok": overall_ok,
+            "all_criteria_ok_scope": "mandatory_only",
+            "mandatory_criteria": ("cr1_n_records_ok", "cr2_mean_90pct_ok"),
+            "advisory_criteria": ("cr3_individual_50pct_ok",),
+            "advisory_ok": cr3_ok,
             "recommendation": (
                 "7 records recommended for using mean (not max) responses"
                 if n < 7 else "Using mean responses (≥7 records)"
