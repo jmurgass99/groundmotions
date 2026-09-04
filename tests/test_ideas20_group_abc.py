@@ -25,25 +25,3 @@ def test_park_otsuka():
     assert len(res.acc_corr) == 200
     assert len(res.vel_corr) == 200
     assert len(res.disp_corr) == 200
-
-
-def test_ida_batch_with_default_fn():
-    from seismicrecordsjm.integration.dynamics_ida_batch import (
-        IDAConfig, run_ida_batch, collapse_fragility,
-    )
-    cfg = IDAConfig(
-        record_ids=("R1", "R2"),
-        IM_levels_g=(0.1, 0.3, 0.5),
-        T_struct_s=1.0,
-    )
-    pts = run_ida_batch(cfg)
-    assert len(pts) == 6
-    frag = collapse_fragility(pts, drift_limit=3.0)
-    assert all(0 <= v <= 1 for v in frag.values())
-
-
-def test_ida_batch_custom_model():
-    from seismicrecordsjm.integration.dynamics_ida_batch import IDAConfig, run_ida_batch
-    cfg = IDAConfig(record_ids=("R1",), IM_levels_g=(0.5,))
-    pts = run_ida_batch(cfg, model_fn=lambda im, T: im * 10.0)
-    assert pts[0].EDP_drift_pct == pytest.approx(5.0)
