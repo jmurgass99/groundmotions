@@ -99,72 +99,17 @@ class SeismicRecord:
     def from_at2(cls, filepath: str | Path,
                  metadata: RecordMetadata | None = None) -> "SeismicRecord":
         """
-        Parse PEER NGA-West2 AT2 format.
+        Parse PEER NGA-West2 AT2 format delegating to canonical :func:`parse_at2`.
 
         Format:
           Line 1: Description
           Line 2: Description
           Line 3: NPTS=XXXX, DT=0.005 SEC
-          Line 4: 8 values per row...
-          Lines 5+: acceleration data
+          Lines 4+: acceleration data [g]
         """
-        filepath = Path(filepath)
-        if not filepath.exists():
-            raise FileNotFoundError(f"AT2 file not found: {filepath}")
+        from .parsers.at2 import parse_at2
 
-        lines = filepath.read_text(encoding="utf-8", errors="replace").splitlines()
-
-        # Parse header
-        npts, dt = None, None
-        data_start = 0
-        for i, line in enumerate(lines):
-            upper = line.upper()
-            if "NPTS" in upper and "DT" in upper:
-                import re
-                m_npts = re.search(r"NPTS\s*=\s*(\d+)", upper)
-                m_dt   = re.search(r"DT\s*=\s*([\d.eE+-]+)", upper)
-                if m_npts:
-                    npts = int(m_npts.group(1))
-                if m_dt:
-                    dt = float(m_dt.group(1))
-                data_start = i + 1
-                break
-
-        if dt is None:
-            # Fallback: read two numbers from first non-header line
-            for i, line in enumerate(lines):
-                try:
-                    vals = [float(v) for v in line.split()]
-                    if len(vals) >= 2:
-                        dt = vals[0]
-                        data_start = i + 1
-                        break
-                except ValueError:
-                    continue
-
-        if dt is None or dt == 0:
-            dt = 0.01  # default
-
-        # Read acceleration values
-        accels = []
-        for line in lines[data_start:]:
-            try:
-                accels.extend(float(v) for v in line.split())
-            except ValueError:
-                continue
-
-        if not accels:
-            raise ValueError(f"No numeric data found in AT2 file: {filepath}")
-
-        accel_arr = np.array(accels, dtype=float)
-        time_arr  = np.arange(len(accel_arr)) * dt
-
-        meta = metadata or RecordMetadata(
-            name=filepath.stem,
-            PGA_g=float(np.max(np.abs(accel_arr))),
-        )
-
-        return cls(time=time_arr, accel=accel_arr, metadata=meta)
+        return parse_at2(filepath, metadata=metadata)
 
     @classmethod
     def from_csv(cls, filepath: str | Path,

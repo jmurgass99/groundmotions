@@ -69,14 +69,25 @@ class RecordSelector:
                 continue
 
             # Compute scale factor
+            within_limits = True
             if auto_scale:
                 sf_result = scaler.scale_factor_uniform(rec)
-                SF = sf_result.get("SF_clipped", 1.0)
+                if "error" in sf_result:
+                    # §8.12 (B51): no convertir {"SF": 1.0, "error": "Zero spectrum"}
+                    # en un candidato escalado con SF=1.0 silencioso.
+                    continue
+                SF = float(sf_result["SF_clipped"])
+                within_limits = bool(sf_result.get("within_limits", True))
             else:
                 SF = 1.0
 
             err = self._spectral_error(rec, SF=SF)
-            pool.append({"record": rec, "SF": SF, "error": err})
+            pool.append({
+                "record": rec,
+                "SF": SF,
+                "within_limits": within_limits,
+                "error": err,
+            })
 
         # Sort by spectral error (best match first)
         pool.sort(key=lambda x: x["error"])
@@ -90,6 +101,7 @@ class RecordSelector:
                 {
                     "name": item["record"].metadata.name,
                     "SF": round(item["SF"], 4),
+                    "within_limits": item["within_limits"],
                     "spectral_error": round(item["error"], 6),
                     "Mw": item["record"].metadata.Mw,
                     "Rjb_km": item["record"].metadata.Rjb,
