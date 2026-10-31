@@ -7,7 +7,7 @@ name = "groundmotions"
 version = "1.0.0"
 description = "Ground motion records for structural analysis: parsing (PEER AT2 and others), baseline correction and filtering, intensity measures, response spectra, code spectra (EC8, ASCE 7-22, NSR-10), record selection and scaling, conditional mean spectrum, spectral matching, near-fault pulses and IDA record sets."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Jesús Murgas" }]
 keywords = ["ground-motion", "earthquake-engineering", "response-spectrum", "record-selection", "spectral-matching", "eurocode-8", "asce-7", "nsr-10"]
@@ -16,7 +16,6 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
