@@ -1,10 +1,10 @@
 """Tests CMS + near-fault pulses."""
 import numpy as np
 
-from seismicrecordsjm.conditional_mean_spectrum import (
+from groundmotions.conditional_mean_spectrum import (
     correlation_baker_jayaram, cms_spectrum,
 )
-from seismicrecordsjm.near_fault_pulses import (
+from groundmotions.near_fault_pulses import (
     PulseInput, mavroeidis_papageorgiou_pulse,
 )
 

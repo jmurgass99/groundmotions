@@ -1,79 +1,49 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "seismicrecordsjm"
-version = "1.2.0"
-description = "Seleccion y escalado de registros sismicos (EC8, ASCE 7-22, NSR-10)"
+name = "groundmotions"
+version = "1.0.0"
+description = "Ground motion records for structural analysis: parsing (PEER AT2 and others), baseline correction and filtering, intensity measures, response spectra, code spectra (EC8, ASCE 7-22, NSR-10), record selection and scaling, conditional mean spectrum, spectral matching, near-fault pulses and IDA record sets."
 readme = "README.md"
 requires-python = ">=3.10"
-authors = [{ name = "Jesus Murgas", email = "jesusmurgass99@gmail.com" }]
 license = { text = "MIT" }
-keywords = ["seismic", "ground-motion", "scaling", "response-spectrum", "EC8", "ASCE7"]
+authors = [{ name = "Jesús Murgas" }]
+keywords = ["ground-motion", "earthquake-engineering", "response-spectrum", "record-selection", "spectral-matching", "eurocode-8", "asce-7", "nsr-10"]
 classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering",
 ]
-dependencies = ["numpy>=1.24", "jmstructural-common"]
+dependencies = ["numpy>=1.24", "scipy>=1.10", "pydantic>=2.0"]
 
 [project.optional-dependencies]
-api = ["fastapi>=0.110", "uvicorn>=0.27", "pydantic>=2.5"]
-test = [
-    "pytest>=8.0",
-    "pytest-cov>=4.1",
-    "pytest-timeout>=2.2",
-    "hypothesis>=6.100",
-    "httpx>=0.27",
-]
-ui = ["matplotlib>=3.8"]
+api = ["fastapi>=0.110", "uvicorn>=0.27", "httpx>=0.27"]
+test = ["pytest>=8.0", "pytest-cov>=4.1", "hypothesis>=6.0", "pytest-timeout>=2.2", "openpyxl>=3.1"]
+xlsx = ["openpyxl>=3.1"]
+ui = ["streamlit>=1.30", "matplotlib>=3.7", "pandas>=2.0"]
 
 [project.urls]
-Homepage = "https://github.com/jesusmurgas/SeismicRecordsJm"
+Homepage = "https://github.com/jmurgass99/groundmotions"
+Repository = "https://github.com/jmurgass99/groundmotions"
+Issues = "https://github.com/jmurgass99/groundmotions/issues"
 
 [tool.setuptools.packages.find]
-include = ["seismicrecordsjm*"]
-exclude = ["tests*", "examples*"]
+include = ["groundmotions*"]
 
 [tool.pytest.ini_options]
-minversion = "8.0"
-addopts = "-ra --strict-markers"
 testpaths = ["tests"]
 markers = [
-    "unit: unit tests (fast, isolated)",
-    "integration: integration tests across modules",
-    "slow: tests that take noticeable time",
-    "property: property-based hypothesis tests",
-    "dynamicsjm: tests that require dynamicsjm bridge",
+    "slow: tests lentos",
+    "integration: integración entre módulos",
+    "api: endpoints REST",
+    "property: property-based con hypothesis",
+    "network: descarga datos de internet",
 ]
-
-[tool.coverage.run]
-branch = true
-source = ["seismicrecordsjm"]
-omit = [
-    "seismicrecordsjm/visualization.py",
-    "seismicrecordsjm/export.py",
-    "seismicrecordsjm/_brand.py",
-    "seismicrecordsjm/database.py",
-    "seismicrecordsjm/parsers/esm.py",
-    "seismicrecordsjm/parsers/csv_parser.py",
-    "seismicrecordsjm/integration/*",
-    "seismicrecordsjm/api/*",
-]
-
-[tool.coverage.report]
-fail_under = 75
-show_missing = true
-skip_covered = false
-exclude_lines = [
-    "pragma: no cover",
-    "raise NotImplementedError",
-    "if __name__ == .__main__.:",
-    "if TYPE_CHECKING:",
-]
-
-[tool.uv.sources]
-jmstructural-common = { workspace = true }

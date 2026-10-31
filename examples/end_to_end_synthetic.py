@@ -11,7 +11,7 @@ Run:
 from pathlib import Path
 import numpy as np
 
-from seismicrecordsjm import (
+from groundmotions import (
     SeismicRecord, RecordMetadata, RecordFilter,
     SpectralScaler, RecordSelector, EC8Validator,
     significant_duration_D595, export, visualization,

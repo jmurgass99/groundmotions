@@ -16,7 +16,7 @@ Fuentes ancladas (fichas del master UPC + literatura clasica):
   marcado explicitamente en la ficha como golden de primer nivel para el
   modulo de dinamica. Lo reproducimos con ``build_response_spectrum`` (que
   usa el MISMO esquema beta=0.25, gamma=0.5) -> independencia de codigo:
-  MATLAB del estudiante vs implementacion Python de SeismicRecordsJm.
+  MATLAB del estudiante vs implementacion Python de GroundMotions.
 
 - Literatura clasica El Centro 1940 NS: la duracion significativa D5-95 esta
   bien establecida en ~24-26 s (Trifunac & Brady 1975) -> ancla externa solida.
@@ -41,13 +41,13 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from seismicrecordsjm.intensity_measures import (
+from groundmotions.intensity_measures import (
     arias_intensity,
     cav,
     husid,
     significant_duration,
 )
-from seismicrecordsjm.services.spectrum import (
+from groundmotions.services.spectrum import (
     ResponseSpectrumInput,
     build_response_spectrum,
 )

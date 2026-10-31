@@ -4,16 +4,16 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from seismicrecordsjm.services import (
+from groundmotions.services import (
     RecordParseInput, parse_record, synthetic_record,
     SpectrumInput, compute_spectrum,
     ScalingInput, compute_scale_factor,
     SelectionInput, select_records,
 )
-from seismicrecordsjm.exceptions import (
+from groundmotions.exceptions import (
     ParseError, ScalingError, SelectionError,
 )
-from seismicrecordsjm.record import SeismicRecord
+from groundmotions.record import SeismicRecord
 
 
 pytestmark = pytest.mark.unit
@@ -43,7 +43,7 @@ class TestRecordsService:
             parse_record(RecordParseInput(fmt="at2", filepath="no_existe.AT2"))
 
     def test_at2_roundtrip_via_service(self, tmp_path, synthetic_record):
-        from seismicrecordsjm.parsers import write_at2
+        from groundmotions.parsers import write_at2
         path = tmp_path / "rec.AT2"
         write_at2(synthetic_record, path)
         res = parse_record(RecordParseInput(fmt="at2", filepath=path))

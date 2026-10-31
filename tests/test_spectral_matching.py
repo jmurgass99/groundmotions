@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from seismicrecordsjm.spectral_matching import (
+from groundmotions.spectral_matching import (
     SpectralMatchInput, match_to_target,
 )
 
@@ -18,7 +18,7 @@ def test_match_converge_basico():
     ag = _ricker(t) * 0.3
     periods = np.linspace(0.2, 2.0, 8)
     # Target: el propio Sa multiplicado por 2 (factor escalar)
-    from seismicrecordsjm.spectral_matching import _compute_Sa
+    from groundmotions.spectral_matching import _compute_Sa
     base_Sa = _compute_Sa(ag, dt, periods, zeta=0.05)
     target = base_Sa * 2.0
 

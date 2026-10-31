@@ -1,4 +1,4 @@
-"""Golden tests y caracterización analítica de SeismicRecordsJm anclados a fichas del master.
+"""Golden tests y caracterización analítica de GroundMotions anclados a fichas del master.
 
 Fichas ancla
 ------------
@@ -28,22 +28,22 @@ import math
 import numpy as np
 import pytest
 
-from seismicrecordsjm.spectra_ec8 import (
+from groundmotions.spectra_ec8 import (
     EC8SpectrumInput,
     Sa_EC8,
     spectrum_array,
 )
-from seismicrecordsjm.scaling import SpectralScaler
-from seismicrecordsjm.intensity_measures import arias_intensity
-from seismicrecordsjm.conditional_mean_spectrum import (
+from groundmotions.scaling import SpectralScaler
+from groundmotions.intensity_measures import arias_intensity
+from groundmotions.conditional_mean_spectrum import (
     correlation_baker_jayaram,
     cms_spectrum,
 )
-from seismicrecordsjm.near_fault_pulses import (
+from groundmotions.near_fault_pulses import (
     PulseInput,
     mavroeidis_papageorgiou_pulse,
 )
-from seismicrecordsjm.matching.spectral_matching import (
+from groundmotions.matching.spectral_matching import (
     spectral_match,
     _compute_sa,
 )

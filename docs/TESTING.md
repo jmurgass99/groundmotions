@@ -1,11 +1,11 @@
-# Testing — SeismicRecordsJm
+# Testing — GroundMotions
 
 ## Suites
 
 - `tests/test_seismic_records.py` — suite original (record, spectra, scaling, selection, validators).
 - `tests/test_services.py` — capa funcional `services/`.
 - `tests/test_api.py` — endpoint REST FastAPI (`/api/records/*`).
-- `tests/test_dynamicsjm_bridge.py` — puente con DynamicsJm (fallback Sa(T1) si no esta instalado).
+- `tests/test_seismodyn_bridge.py` — puente con DynamicsJm (fallback Sa(T1) si no esta instalado).
 - `tests/test_exceptions.py` — jerarquia de excepciones y backward-compat.
 - `tests/test_property_invariants.py` — invariantes property-based (hypothesis).
 
@@ -19,7 +19,7 @@ Definidos en `pyproject.toml`:
 | `integration`  | API y bridges entre paquetes.                            |
 | `slow`         | Tests con tiempo notable.                                |
 | `property`     | Hypothesis (invariantes).                                |
-| `dynamicsjm`   | Requieren (o ejercitan el fallback de) DynamicsJm.       |
+| `seismodyn`   | Requieren (o ejercitan el fallback de) DynamicsJm.       |
 
 Ejemplos:
 

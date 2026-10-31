@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from seismicrecordsjm.intensity_measures import (
+from groundmotions.intensity_measures import (
     arias_intensity,
     cav,
     husid,

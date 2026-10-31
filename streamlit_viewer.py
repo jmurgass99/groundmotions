@@ -1,4 +1,4 @@
-"""SeismicRecordsJm — Streamlit viewer.
+"""GroundMotions — Streamlit viewer.
 
 IDEAS_20 #20 — visor de registros sísmicos:
     * Upload .acc / .dat (texto plano, una columna o (t, a)).
@@ -130,8 +130,8 @@ def ec8_target_spectrum(periods: np.ndarray, ag: float = 0.25, soil: str = "C") 
 
 
 def main() -> None:
-    st.set_page_config(page_title="SeismicRecordsJm Viewer", layout="wide")
-    st.title("SeismicRecordsJm — Viewer")
+    st.set_page_config(page_title="GroundMotions Viewer", layout="wide")
+    st.title("GroundMotions — Viewer")
     st.caption("IDEAS_20 #20 · Upload .acc/.dat + espectro + match EC8")
 
     uploaded = st.file_uploader("Registro (.acc / .dat / .txt)", type=["acc", "dat", "txt"])

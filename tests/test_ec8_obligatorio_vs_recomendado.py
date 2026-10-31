@@ -28,8 +28,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from seismicrecordsjm.record import SeismicRecord, RecordMetadata
-from seismicrecordsjm.validation import EC8Validator
+from groundmotions.record import SeismicRecord, RecordMetadata
+from groundmotions.validation import EC8Validator
 
 
 def _lote(amplitudes: list[float]) -> list[SeismicRecord]:

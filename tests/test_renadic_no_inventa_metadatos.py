@@ -54,7 +54,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from seismicrecordsjm.catalogs.renadic import load_renadic_dat
+from groundmotions.catalogs.renadic import load_renadic_dat
 
 
 def _escribe(tmp_path, nombre: str, a: np.ndarray, dt_cabecera: float | None):
@@ -135,7 +135,7 @@ def test_sin_entrada_de_catalogo_los_metadatos_no_se_fabrican(tmp_path, senal) -
 def test_rjb_no_se_rellena_con_rrup(tmp_path, senal) -> None:
     """Camino feliz, con catalogo. Rjb <= Rrup siempre: no son la misma
     magnitud, y el catalogo RENADIC de este paquete solo trae Rrup."""
-    from seismicrecordsjm.catalogs.renadic import RENADIC_RECORDS
+    from groundmotions.catalogs.renadic import RENADIC_RECORDS
 
     entrada = RENADIC_RECORDS[0]
     ruta = _escribe(tmp_path, "y.dat", senal, dt_cabecera=0.01)
@@ -149,7 +149,7 @@ def test_rjb_no_se_rellena_con_rrup(tmp_path, senal) -> None:
 
 def test_entrada_de_catalogo_completa_se_conserva(tmp_path, senal) -> None:
     """Control: lo que el catalogo SI trae, llega intacto."""
-    from seismicrecordsjm.catalogs.renadic import RENADIC_RECORDS
+    from groundmotions.catalogs.renadic import RENADIC_RECORDS
 
     e = RENADIC_RECORDS[0]
     ruta = _escribe(tmp_path, "z.dat", senal, dt_cabecera=0.01)
@@ -166,8 +166,8 @@ def test_el_filtro_trata_igual_los_cuatro_metadatos_desconocidos() -> None:
     """`filter.py` guardaba `Rrup > 0` y `vs30 > 0` como 'desconocido, no
     filtres' pero no `Mw` ni `Rjb`. Un desconocido no puede decidir en un
     sentido para dos campos y en el contrario para los otros dos."""
-    from seismicrecordsjm.filter import RecordFilter
-    from seismicrecordsjm.record import RecordMetadata
+    from groundmotions.filter import RecordFilter
+    from groundmotions.record import RecordMetadata
 
     f = RecordFilter(Mw_min=6.0, Mw_max=8.0, Rjb_min=0.0, Rjb_max=20.0)
     desconocido = RecordMetadata(name="B")   # todo por defecto
@@ -182,8 +182,8 @@ def test_el_filtro_trata_igual_los_cuatro_metadatos_desconocidos() -> None:
 
 def test_el_filtro_sigue_excluyendo_por_datos_conocidos() -> None:
     """Control: no filtrar por lo desconocido no es dejar pasar todo."""
-    from seismicrecordsjm.filter import RecordFilter
-    from seismicrecordsjm.record import RecordMetadata
+    from groundmotions.filter import RecordFilter
+    from groundmotions.record import RecordMetadata
 
     f = RecordFilter(Mw_min=6.0, Mw_max=8.0, Rjb_min=0.0, Rjb_max=20.0)
     lejos = RecordMetadata(name="C", Mw=7.0, Rjb=95.0)

@@ -1,5 +1,5 @@
 """
-conftest.py — Fixtures comunes para SeismicRecordsJm.
+conftest.py — Fixtures comunes para GroundMotions.
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ def rng_seed_42() -> np.random.Generator:
 @pytest.fixture
 def synthetic_record():
     """Registro sintetico estandar (PGA=0.20g, dt=0.01, 20 s)."""
-    from seismicrecordsjm.record import SeismicRecord
+    from groundmotions.record import SeismicRecord
     return SeismicRecord.synthetic(duration=20.0, dt=0.01,
                                    PGA_g=0.20, seed=42)
 

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Tests para la generacion de curvas IDA consolidada en SeismicRecordsJm."""
-from seismicrecordsjm.idagen import generate_ida_script
-from seismicrecordsjm.idagen_schemas import IDAGenIn, SDOFModel
+"""Tests para la generacion de curvas IDA consolidada en GroundMotions."""
+from groundmotions.idagen import generate_ida_script
+from groundmotions.idagen_schemas import IDAGenIn, SDOFModel
 
 
 def test_idagen_script_in_seismicrecords():

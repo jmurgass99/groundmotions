@@ -10,7 +10,7 @@ fastapi = pytest.importorskip("fastapi")
 httpx = pytest.importorskip("httpx")
 
 from fastapi.testclient import TestClient
-from seismicrecordsjm.api.app import create_app
+from groundmotions.api.app import create_app
 
 
 @pytest.fixture(scope="module")
@@ -38,7 +38,7 @@ def test_info(client: TestClient):
     r = client.get("/api/records/info")
     assert r.status_code == 200
     j = r.json()
-    assert j["package"] == "seismicrecordsjm"
+    assert j["package"] == "groundmotions"
     assert "/api/records/spectrum" in j["endpoints"]
 
 

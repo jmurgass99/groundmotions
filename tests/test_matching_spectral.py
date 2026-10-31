@@ -1,8 +1,8 @@
-"""Tests para seismicrecordsjm.matching.spectral_matching (SR-003)."""
+"""Tests para groundmotions.matching.spectral_matching (SR-003)."""
 import numpy as np
 import pytest
 
-from seismicrecordsjm.matching.spectral_matching import (
+from groundmotions.matching.spectral_matching import (
     spectral_match,
     SpectralMatchOutput,
     _compute_sa,

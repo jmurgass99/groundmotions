@@ -1,13 +1,13 @@
-"""Tests for SeismicRecordsJm -> jmstructural-common / fastsap spectrum bridge."""
+"""Tests for GroundMotions -> jmstructural-common / fastsap spectrum bridge."""
 from __future__ import annotations
 import pytest
 
-from seismicrecordsjm.sap_bridge import (
+from groundmotions.sap_bridge import (
     SpectrumDefinition,
     spectrum_to_response_spectrum_case,
     apply_spectrum_to_model,
 )
-from jmstructural_common.model import (
+from groundmotions._common.model import (
     Model,
     Node,
     Element,

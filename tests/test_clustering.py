@@ -1,6 +1,6 @@
 """Tests para clustering de records."""
 import pytest
-from seismicrecordsjm.clustering import RecordFeatures, cluster_records
+from groundmotions.clustering import RecordFeatures, cluster_records
 
 
 def _make_records(n_per_group: int = 5):

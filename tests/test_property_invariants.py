@@ -7,10 +7,10 @@ import pytest
 hyp = pytest.importorskip("hypothesis")
 from hypothesis import given, settings, strategies as st, HealthCheck
 
-from seismicrecordsjm.record import SeismicRecord
-from seismicrecordsjm.spectra import ResponseSpectrum
-from seismicrecordsjm.scaling import SpectralScaler
-from seismicrecordsjm.filter import arias_intensity, significant_duration_D595
+from groundmotions.record import SeismicRecord
+from groundmotions.spectra import ResponseSpectrum
+from groundmotions.scaling import SpectralScaler
+from groundmotions.filter import arias_intensity, significant_duration_D595
 
 pytestmark = pytest.mark.property
 

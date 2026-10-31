@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from seismicrecordsjm.catalogs import (
+from groundmotions.catalogs import (
     CatalogEntry,
     PEER_NGA_TOP,
     RENADIC_RECORDS,
@@ -17,7 +17,7 @@ from seismicrecordsjm.catalogs import (
     load_laquila,
     load_hw1_record,
 )
-from seismicrecordsjm.record import SeismicRecord
+from groundmotions.record import SeismicRecord
 
 
 FIX = Path(__file__).parent / "fixtures"

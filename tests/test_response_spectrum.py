@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from seismicrecordsjm.services.spectrum import (
+from groundmotions.services.spectrum import (
     ResponseSpectrumInput, build_response_spectrum,
 )
 

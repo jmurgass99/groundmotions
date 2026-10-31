@@ -1,7 +1,7 @@
 """Tests espectros multi-código wrapper."""
 import pytest
 
-from seismicrecordsjm.spectra_codes import design_spectrum, list_supported_codes
+from groundmotions.spectra_codes import design_spectrum, list_supported_codes
 
 
 def test_5_codes_listed():

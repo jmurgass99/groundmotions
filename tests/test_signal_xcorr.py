@@ -4,10 +4,10 @@ import pytest
 
 scipy = pytest.importorskip("scipy")
 
-from seismicrecordsjm.signal_processing import (
+from groundmotions.signal_processing import (
     baseline_correction, butterworth_filter, newmark_hall_spectrum,
 )
-from seismicrecordsjm.cross_correlation import cross_correlate
+from groundmotions.cross_correlation import cross_correlate
 
 
 def test_butterworth_lowpass():

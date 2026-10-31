@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from seismicrecordsjm.spectra_ec8 import EC8SpectrumInput, Sa_EC8, spectrum_array
+from groundmotions.spectra_ec8 import EC8SpectrumInput, Sa_EC8, spectrum_array
 
 
 def test_Sa_T0_es_ag_S():

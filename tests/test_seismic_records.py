@@ -1,5 +1,5 @@
 """
-tests/test_seismic_records.py — Unit tests for SeismicRecordsJm.
+tests/test_seismic_records.py — Unit tests for GroundMotions.
 All tests use synthetic records to avoid file I/O dependencies.
 """
 import pytest
@@ -8,11 +8,11 @@ import numpy as np
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from seismicrecordsjm.record import SeismicRecord, RecordMetadata
-from seismicrecordsjm.spectra import ResponseSpectrum
-from seismicrecordsjm.scaling import SpectralScaler
-from seismicrecordsjm.selection import RecordSelector, RecordFilter
-from seismicrecordsjm.validation import EC8Validator, ASCE7Validator
+from groundmotions.record import SeismicRecord, RecordMetadata
+from groundmotions.spectra import ResponseSpectrum
+from groundmotions.scaling import SpectralScaler
+from groundmotions.selection import RecordSelector, RecordFilter
+from groundmotions.validation import EC8Validator, ASCE7Validator
 
 
 # ---------------------------------------------------------------------------

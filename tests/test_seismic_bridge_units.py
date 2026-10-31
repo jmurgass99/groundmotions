@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""test_seismic_bridge_units.py — Pruebas de unidades físicas para el puente SeismicRecordsJm.
+"""test_seismic_bridge_units.py — Pruebas de unidades físicas para el puente GroundMotions.
 
 Verifica rigurosamente la conversión y escalado espectral:
     espectro Sa [g] -> scale_factor = 9.80665 m/s^2/g
@@ -17,14 +17,14 @@ from __future__ import annotations
 import math
 import pytest
 
-from jmstructural_common.model import (
+from groundmotions._common.model import (
     LoadCase,
     MassSource,
     Model,
     Node,
     Restraint,
 )
-from seismicrecordsjm.sap_bridge import (
+from groundmotions.sap_bridge import (
     SpectrumDefinition,
     apply_spectrum_to_model,
     spectrum_to_response_spectrum_case,

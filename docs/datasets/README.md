@@ -1,7 +1,7 @@
 # External seismic dataset catalogs
 
 This directory documents the curated catalogs in
-`seismicrecordsjm/catalogs/`. The catalogs contain *metadata only*;
+`groundmotions/catalogs/`. The catalogs contain *metadata only*;
 the actual waveforms must be downloaded from each official provider
 under that provider's terms of use.
 

@@ -1,9 +1,9 @@
-"""Tests para seismicrecordsjm.analysis.cross_correlation (SR-002)."""
+"""Tests para groundmotions.analysis.cross_correlation (SR-002)."""
 import numpy as np
 import pytest
 
-from seismicrecordsjm.record import SeismicRecord, RecordMetadata
-from seismicrecordsjm.analysis.cross_correlation import (
+from groundmotions.record import SeismicRecord, RecordMetadata
+from groundmotions.analysis.cross_correlation import (
     cross_correlate,
     find_duplicates,
 )

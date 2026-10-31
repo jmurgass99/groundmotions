@@ -26,7 +26,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from seismicrecordsjm.services.spectrum import (
+from groundmotions.services.spectrum import (
     ResponseSpectrumInput,
     build_response_spectrum,
 )
@@ -82,7 +82,7 @@ def _eval_spectrum_error(record_name: str, xlsx_name: str, n_periods: int = 25):
     reason="time-history El Centro no extraido",
 )
 def test_el_centro_spectrum_vs_hw1():
-    """Newmark de SeismicRecordsJm reproduce el espectro Sa del HW1 (El Centro)."""
+    """Newmark de GroundMotions reproduce el espectro Sa del HW1 (El Centro)."""
     T_eval, Sa_ours, Sa_exp, rel = _eval_spectrum_error(
         "el_centro", "Resultados_El_Centro.xlsx",
     )

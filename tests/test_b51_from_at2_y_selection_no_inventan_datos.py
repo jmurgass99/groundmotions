@@ -19,10 +19,10 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from seismicrecordsjm.exceptions import ParseError
-from seismicrecordsjm.parsers.at2 import parse_at2
-from seismicrecordsjm.record import RecordMetadata, SeismicRecord
-from seismicrecordsjm.selection import RecordSelector
+from groundmotions.exceptions import ParseError
+from groundmotions.parsers.at2 import parse_at2
+from groundmotions.record import RecordMetadata, SeismicRecord
+from groundmotions.selection import RecordSelector
 
 
 # =========================================================================== #

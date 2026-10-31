@@ -22,4 +22,8 @@ Number of records: **3**
 - **cr3_min_ratio_individual**: 0.2417
 - **deficit_periods**: [0.23, 0.274, 0.296, 0.318, 0.34, 0.362, 0.384, 0.407, 0.429, 0.451]
 - **all_criteria_ok**: False
+- **all_criteria_ok_scope**: mandatory_only
+- **mandatory_criteria**: ('cr1_n_records_ok', 'cr2_mean_90pct_ok')
+- **advisory_criteria**: ('cr3_individual_50pct_ok',)
+- **advisory_ok**: False
 - **recommendation**: 7 records recommended for using mean (not max) responses
