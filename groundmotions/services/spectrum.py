@@ -5,6 +5,7 @@ respuesta elasticos a partir de un acelerograma.
 from __future__ import annotations
 
 import logging
+import math
 from dataclasses import dataclass, field
 from typing import Any, Sequence
 
@@ -95,6 +96,7 @@ class ResponseSpectrumInput:
     dt: float                           # s
     T_range: tuple[float, ...]          # periodos en s a evaluar
     damping_ratio: float = 0.05         # xi tipico 5%
+    substep: bool = False               # si True, subdivide dt hasta h <= T/50 con interpolacion lineal
 
 
 @dataclass(frozen=True)
@@ -111,13 +113,24 @@ class ResponseSpectrumResult:
 
 
 def _newmark_sdof(ag, dt: float, omega: float, xi: float,
-                  beta: float = 0.25, gamma: float = 0.5):
+                  beta: float = 0.25, gamma: float = 0.5,
+                  substep: bool = False):
     """Newmark-beta SDOF de masa unitaria.
 
     Resuelve: u_ddot + 2*xi*omega*u_dot + omega^2*u = -ag(t)
     Returns: (Sd, Sv, Sa) — maximos absolutos de desp., vel., accel TOTAL.
     """
     import numpy as np
+
+    if substep and omega > 0:
+        T_val = 2.0 * math.pi / omega
+        n_sub = max(1, int(math.ceil(dt / (T_val / 50.0) - 1e-9)))
+        if n_sub > 1:
+            t_old = np.arange(len(ag)) * dt
+            h = dt / n_sub
+            t_new = np.arange(0.0, float(t_old[-1]) + 0.5 * h, h)
+            ag = np.interp(t_new, t_old, ag)
+            dt = h
 
     n = len(ag)
     m = 1.0
@@ -180,7 +193,9 @@ def build_response_spectrum(inp: ResponseSpectrumInput) -> ResponseSpectrumResul
     )
 
     for i, w in enumerate(omega):
-        Sd[i], Sv[i], Sa[i] = _newmark_sdof(ag, inp.dt, w, inp.damping_ratio)
+        Sd[i], Sv[i], Sa[i] = _newmark_sdof(
+            ag, inp.dt, w, inp.damping_ratio, substep=inp.substep
+        )
 
     PSa = omega ** 2 * Sd
     PSv = omega * Sd

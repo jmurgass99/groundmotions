@@ -208,8 +208,12 @@ def create_router() -> APIRouter:
 # ---------------------------------------------------------------------------
 # Aplicacion
 # ---------------------------------------------------------------------------
-def create_app() -> FastAPI:
-    """Construye la app FastAPI standalone."""
+def create_app(include_spectral_match: bool = False) -> FastAPI:
+    """Construye la app FastAPI standalone.
+
+    Si ``include_spectral_match=True``, monta también ``POST /api/records/spectral-match``
+    vía ``register_spectral_match_endpoint(app)``.
+    """
     from .. import __version__
 
     app = FastAPI(
@@ -218,6 +222,9 @@ def create_app() -> FastAPI:
         version=__version__,
     )
     app.include_router(create_router())
+    if include_spectral_match:
+        from .endpoints_match import register_spectral_match_endpoint
+        register_spectral_match_endpoint(app)
     return app
 
 

@@ -37,6 +37,9 @@ Issues = "https://github.com/jmurgass99/groundmotions/issues"
 [tool.setuptools.packages.find]
 include = ["groundmotions*"]
 
+[tool.setuptools.package-data]
+groundmotions = ["py.typed"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = [
