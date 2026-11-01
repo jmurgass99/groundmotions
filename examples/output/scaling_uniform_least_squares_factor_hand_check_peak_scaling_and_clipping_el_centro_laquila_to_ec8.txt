@@ -1,0 +1,11 @@
+Objetivo EC8 Tipo 1 B, a_g = 0,30 g; rango [0.152; 1.518] s, 50 periodos; límites SF [0.25; 4.0]
+
+  registro               PGA SF paq. SF mano recortado en límites SF(T1) SF geom media esc./obj SF PGA
+  El Centro 1940 NS    0.349   1.082   1.082     1.082       True  1.030   1.158          0.970  1.032
+                      residuo Σ(obj − SF·Sa)²: mínimos cuadrados 0.6898, media geométrica 0.7856 (≥ el de mínimos cuadrados, como debe)
+  L'Aquila 2009 HW1    0.259   1.539   1.539     1.539       True  1.664   1.638          0.962  1.388
+                      residuo Σ(obj − SF·Sa)²: mínimos cuadrados 0.7658, media geométrica 0.8463 (≥ el de mínimos cuadrados, como debe)
+  sintético débil      0.020  53.368  53.368     4.000      False 85.688  68.109          0.063 18.000
+                      residuo Σ(obj − SF·Sa)²: mínimos cuadrados 2.7513, media geométrica 4.0904 (≥ el de mínimos cuadrados, como debe)
+
+scale_factor_peak toma la PGA objetivo de Se(T = 0) = 0.360 g (= a_g·S). El SF de PGA y el espectral difieren porque el contenido en frecuencia del registro no es el del espectro.

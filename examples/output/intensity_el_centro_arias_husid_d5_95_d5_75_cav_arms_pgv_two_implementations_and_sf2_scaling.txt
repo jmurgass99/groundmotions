@@ -1,0 +1,20 @@
+El Centro NS: 2688 muestras × 0.02 s, PGA = 0.3487 g = 3.421 m/s²
+
+Intensidad de Arias Ia = π/(2g)·∫a²dt [m/s]:
+  intensity_measures.arias_intensity (trapecios, g = 9,81)      1.8237
+  filter.arias_intensity(rec)[-1] (rectángulos, g = 9,80665)   1.8231  (-0.034 %)
+  integración NumPy escrita aquí (trapecios, g = 9,81)          1.8237  (+3.3e-13 %)
+  Diferencia entre las dos del paquete: efecto de g (9,80665/9,81 − 1) = -0.034 %, efecto de la regla de integración = +0.0000 %.
+
+Duración significativa (Trifunac-Brady): D5-95 = 24.44 s (filter: 24.42 s; SeismicRecord.D595: 24.42 s); D5-75 = 10.54 s
+  D5-95 dentro del rango de la literatura (24–26 s); el 75 % de la energía llega en 43 % de D5-95.
+  Husid: H = 0.05 en t = 1.68 s, H = 0.25 en t = 2.40 s, H = 0.50 en t = 4.96 s, H = 0.75 en t = 12.22 s, H = 0.95 en t = 26.12 s
+
+CAV = ∫|a|dt = 14.31 m/s; a_rms en D5-95 = 0.648 m/s² (0.0660 g, PGA/a_rms = 5.28)
+PGV = 39.3 cm/s (SeismicRecord.PGV, suma rectangular) y 38.1 cm/s (trapecios, aquí), sin corrección de línea base; velocidad final +2.6 cm/s
+
+Escalado: Ia y CAV frente a SF (Ia ∝ SF², CAV ∝ SF, D5-95 no cambia)
+  SF = 0.62: Ia/Ia0 = 0.3844 (SF² = 0.3844), CAV/CAV0 = 0.6200, D5-95 = 24.44 s
+  SF = 1.05: Ia/Ia0 = 1.1025 (SF² = 1.1025), CAV/CAV0 = 1.0500, D5-95 = 24.44 s
+  SF = 1.34: Ia/Ia0 = 1.7956 (SF² = 1.7956), CAV/CAV0 = 1.3400, D5-95 = 24.44 s
+  SF = 1.84: Ia/Ia0 = 3.3856 (SF² = 3.3856), CAV/CAV0 = 1.8400, D5-95 = 24.44 s

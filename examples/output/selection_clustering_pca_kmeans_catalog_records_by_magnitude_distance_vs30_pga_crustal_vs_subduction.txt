@@ -1,0 +1,17 @@
+k = 2: varianza explicada por PC1 y PC2 = 0.558 + 0.258 = 0.815
+  grupo 0: 5 registros, Mw medio 8.60, Rrup medio 83 km, origen {'RENADIC': 5} → pureza 100% (RENADIC)
+    Concepcion_2010_CCSP_L, Llolleo_1985_N10E, Constitucion_2010_L, Angol_2010_L, ConcepcionCentro_2010_L
+  grupo 1: 6 registros, Mw medio 6.90, Rrup medio 7 km, origen {'PEER': 5, 'ESM': 1} → pureza 83% (PEER)
+    RSN1086_NORTHR_SYL360, RSN752_LOMAP_CAP000, RSN6_IMPVALL_I-ELC180, RSN1119_KOBE_TAK000, RSN1244_CHICHI_CHY101-N, LAquila_2009_AQK_EW
+
+k = 3: varianza explicada por PC1 y PC2 = 0.558 + 0.258 = 0.815
+  grupo 0: 7 registros, Mw medio 7.03, Rrup medio 12 km, origen {'PEER': 5, 'RENADIC': 1, 'ESM': 1} → pureza 71% (PEER)
+    RSN1086_NORTHR_SYL360, RSN752_LOMAP_CAP000, RSN6_IMPVALL_I-ELC180, RSN1119_KOBE_TAK000, RSN1244_CHICHI_CHY101-N, Llolleo_1985_N10E, LAquila_2009_AQK_EW
+  grupo 1: 3 registros, Mw medio 8.80, Rrup medio 96 km, origen {'RENADIC': 3} → pureza 100% (RENADIC)
+    Concepcion_2010_CCSP_L, Angol_2010_L, ConcepcionCentro_2010_L
+  grupo 2: 1 registros, Mw medio 8.80, Rrup medio 85 km, origen {'RENADIC': 1} → pureza 100% (RENADIC)
+    Constitucion_2010_L
+
+Cargas de la PC1 (calculadas aquí con NumPy): Mw +0.64, Rrup +0.62, PGA +0.45, vs30 +0.01
+Con k = 2 los 5 registros de RENADIC (Mw 7,8–8,8, Rrup 42–110 km) caen en el mismo grupo; la PC1 la dominan Mw y Rrup, que en este catálogo pequeño separan subducción de corteza.
+Para seleccionar registros esto es solo exploratorio: no sustituye a un filtro por Mw, distancia y suelo.

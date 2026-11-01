@@ -1,0 +1,29 @@
+Correlación de cada registro con El Centro:
+  registro          Δt [s]     n coef. (analysis) r con signo  retardo
+  ElCentro           0.020  2688           1.0000     +1.0000  +0.00 s
+  ElCentro+1s        0.020  2688           0.9998     +0.9998  -1.00 s
+  ElCentro×1.5       0.020  2688           1.0000     +1.0000  +0.00 s
+  ElCentro×(-1)      0.020  2688           1.0000     -1.0000  +0.00 s
+  ElCentro_dt0.01    0.010  5375           1.0000   (otro Δt)        —
+  ElCentro_0-25s     0.020  1250           1.0000     +1.0000  +0.00 s
+  LAquila_HW1        0.005  2401           0.2423   (otro Δt)        —
+  ruido_blanco       0.020  2001           0.1066     -0.1066  -0.54 s
+
+Retardo recuperado de la copia desplazada: -50 muestras = -1.00 s (introducido: 50 muestras = 1.00 s). El signo del retardo es el de numpy.correlate(a, b).
+find_duplicates(umbral 0,95): 15 pares
+  ElCentro          ~ ElCentro+1s       0.9998
+  ElCentro          ~ ElCentro×1.5      1.0000
+  ElCentro          ~ ElCentro×(-1)     1.0000
+  ElCentro          ~ ElCentro_dt0.01   1.0000
+  ElCentro          ~ ElCentro_0-25s    1.0000
+  ElCentro+1s       ~ ElCentro×1.5      0.9998
+  ElCentro+1s       ~ ElCentro×(-1)     0.9998
+  ElCentro+1s       ~ ElCentro_dt0.01   0.9998
+  ElCentro+1s       ~ ElCentro_0-25s    0.9857
+  ElCentro×1.5      ~ ElCentro×(-1)     1.0000
+  ElCentro×1.5      ~ ElCentro_dt0.01   1.0000
+  ElCentro×1.5      ~ ElCentro_0-25s    1.0000
+  ElCentro×(-1)     ~ ElCentro_dt0.01   1.0000
+  ElCentro×(-1)     ~ ElCentro_0-25s    1.0000
+  ElCentro_dt0.01   ~ ElCentro_0-25s    1.0000
+Sin pareja por encima del umbral: LAquila_HW1, ruido_blanco

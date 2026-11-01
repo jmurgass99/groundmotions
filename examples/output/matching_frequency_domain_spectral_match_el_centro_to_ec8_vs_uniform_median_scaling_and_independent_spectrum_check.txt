@@ -1,0 +1,21 @@
+El Centro NS → EC8 Tipo 1 B, a_g = 0,30 g. Sa [g] con ResponseSpectrum (independiente del ajuste) y,
+para el registro ajustado, también con el Newmark β = 1/4 que usa el propio ajuste:
+  T [s] objetivo original ajuste FFT   error su motor uniforme   error
+   0.10    0.720    0.570      0.750   +4.2%    0.787    0.727   +1.0%
+   0.15    0.900    0.581      1.075  +19.5%    0.848    0.741  -17.6%
+   0.20    0.900    0.651      0.890   -1.1%    0.894    0.830   -7.8%
+   0.30    0.900    0.708      0.898   -0.2%    0.875    0.903   +0.3%
+   0.50    0.900    0.832      0.925   +2.7%    0.916    1.061  +17.9%
+   0.75    0.600    0.582      0.572   -4.7%    0.570    0.742  +23.6%
+   1.00    0.450    0.515      0.493   +9.6%    0.493    0.656  +45.9%
+   1.50    0.300    0.190      0.278   -7.2%    0.278    0.242  -19.3%
+   2.00    0.225    0.178      0.226   +0.4%    0.226    0.227   +0.7%
+
+spectral_match: 4 iteraciones, converged = True, error máx. según su motor 9.5 %; historia [42.5, 24.3, 12.7, 9.5] %
+  error máx. medido con ResponseSpectrum: 19.5 % en T = 0.15 s, donde su motor da 0.848 g y el independiente 1.075 g (7.5 pasos por periodo con Δt = 0.02 s)
+match_to_target: factor 1.2752 en 5 iteraciones, converged = False, error máx. 45.6 % (su motor) / 45.9 % (ResponseSpectrum)
+  un único factor: Sa_uniforme/Sa_original = 1.2752–1.2752 en todos los periodos
+
+Efecto en el registro: PGA 0.349 → 0.448 g (FFT) y 0.445 g (uniforme); Arias 1.824 → 2.861 m/s (FFT)
+Correlación original–ajustado (FFT): 0.976 con retardo 0 muestras: la fase se conserva (la ganancia es real y positiva) y la forma de onda cambia poco.
+Con el mismo objetivo y tolerancia, el ajuste en frecuencia queda más cerca (19.5 % frente a 45.9 %).

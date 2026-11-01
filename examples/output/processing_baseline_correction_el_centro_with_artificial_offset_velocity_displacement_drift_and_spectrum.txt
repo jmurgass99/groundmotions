@@ -1,0 +1,14 @@
+El Centro NS, 53.74 s; error de línea base simulado a₀ = 0,002 g = 0.0196 m/s²
+  deriva a mano: Δv = a₀·T = 1.054 m/s, Δd = a₀·T²/2 = 28.3 m
+
+  señal                           PGA [g] v_fin [cm/s] d_fin [cm] PGV [cm/s]  PGD [cm]  Sa/Sa_orig en T = 0.2, 0.5, 1, 2, 4 s
+  original                         0.3487         2.62      251.3       38.1     251.3  1.000, 1.000, 1.000, 1.000, 1.000
+  con a₀                           0.3507       108.05     3084.4      111.1    3084.4  0.997, 0.998, 1.005, 1.010, 0.988
+  park_otsuka(a₀)                  0.3488         6.17      346.7       38.3     346.7  1.000, 1.000, 1.000, 1.000, 1.000
+  baseline_correction grado 1      0.3487         2.51      248.5       38.1     248.5  1.000, 1.000, 1.000, 1.000, 1.000
+  baseline_correction grado 2      0.3487         2.51      233.4       38.0     233.4  1.000, 1.000, 1.000, 1.000, 1.000
+
+Deriva medida que introduce a₀: Δv = 1.054 m/s (a mano 1.054); Δd = 28.3 m (a mano 28.3).
+Menor desplazamiento final tras corregir: baseline_correction grado 2 (233.4 cm); el registro original ya acaba en 251 cm, así que ninguna da un desplazamiento físico.
+La menor velocidad final corregida es 2.51 cm/s, no 0: park_otsuka la deja en la ordenada de la recta ajustada a la cola y el ajuste global de grado 1-2 deja el residuo del ajuste.
+park_otsuka también devuelve v y d integradas: v_fin = 6.17 cm/s, d_fin = 346.7 cm; deriva antes de corregir: v = 0.03 cm/s, d = 181.8 cm (tras quitar la media).

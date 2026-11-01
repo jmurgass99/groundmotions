@@ -1,0 +1,17 @@
+SDOF: m = 100.0 t, T = 0.759 s → ω = 8.2782 rad/s, k = m·ω² = 6852.9 kN/m; a₀ = 2ξω = 0.82782 1/s
+
+Guion escrito en out/ida_sdof_opensees.py: 270 líneas, compila sin errores
+  n_records = 3, n_scales = 5, n_analyses = 15; 'ops.analyze(' aparece 15 veces; 15 ficheros de salida distintos; 189 llamadas ops.*
+  a₀ en el guion = 0.82782 (a mano 0.82782); duración de cada análisis = NPTS·DT = 30 s
+  Primer bloque de análisis:
+    | # ===== Analisis 1/15: record 'ElCentro_NS_g.txt', escala 0.5 =====
+    | build_model()
+    | ops.timeSeries('Path', 101, '-dt', GM_DT, '-filePath', 'ElCentro_NS_g.txt', '-factor', G * 0.5)
+    | ops.pattern('UniformExcitation', 201, 1, '-accel', 101)
+    | ops.recorder('Node', '-file', 'ida_r0_s0.out', '-time', '-node', 2, '-dof', 1, 'disp')
+  openseespy instalado: False. El generador no ejecuta nada en ningún caso.
+
+Validación de la entrada (Pydantic):
+  registros duplicados: ValidationError — Value error, Nombres de registros duplicados.
+  factor no positivo: ValidationError — Value error, Factor de escala no positivo: 0.0.
+  sin modelo: ValidationError — Value error, Debe darse 'model_snippet' o 'sdof'.

@@ -1,0 +1,18 @@
+el_centro: 2688 muestras × 0.02 s, PGA 3.421 m/s²; hoja 'Resultados_El_Centro.xlsx' con 200 periodos (0.01–3.99 s); en la hoja Sa ≈ ω²·S_d (desviación máx. 1.5 %)
+  banda T [s]    n β=1/6 mediana     máx β=1/4 Δt mediana     máx
+   0.0–0.1       5         0.17%   0.31%            7.64%  17.99%
+   0.1–0.5      20         0.25%   1.11%            1.74%  10.97%
+   0.5–1.5      50         0.54%   0.89%            0.73%   1.79%
+   1.5–4.0     125         0.87%   1.57%            0.91%   1.61%
+  Global: β = 1/6 + subpasos máx. 1.57 % (T = 3.33 s); β = 1/4 con Δt nativo máx. 17.99 % (T = 0.05 s).
+  Pico de la hoja: 9.081 m/s² en T = 0.25 s; paquete (β = 1/6): 9.031 m/s²
+
+laquila: 2401 muestras × 0.005 s, PGA 2.545 m/s²; hoja 'Results_LAquila.xlsx' con 200 periodos (0.01–3.99 s); en la hoja Sa ≈ ω²·S_d (desviación máx. 2.7 %)
+  banda T [s]    n β=1/6 mediana     máx β=1/4 Δt mediana     máx
+   0.0–0.1       5         0.33%   0.56%            3.12%   4.39%
+   0.1–0.5      20         0.26%   0.82%            0.35%   1.39%
+   0.5–1.5      50         0.46%   1.12%            0.48%   1.14%
+   1.5–4.0     125         0.99%   2.66%            0.99%   2.66%
+  Global: β = 1/6 + subpasos máx. 2.66 % (T = 3.99 s); β = 1/4 con Δt nativo máx. 4.39 % (T = 0.05 s).
+  Pico de la hoja: 8.364 m/s² en T = 0.13 s; paquete (β = 1/6): 8.342 m/s²
+

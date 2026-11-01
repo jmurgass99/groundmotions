@@ -1,0 +1,13 @@
+L'Aquila HW1: 2401 muestras × 0.005 s, PGA = 2.5449 m/s² = 254.49 cm/s² → a mano 0.25951 g
+
+Fichero ESM (cm/s^2, NDATA = 2401 y 5 valores sobrantes de 9999):
+  muestras leídas = 2401 (NDATA corta los sobrantes: sí), Δt = 0.0050 s, duración = 12.00 s
+  PGA = 0.25951 g (a mano 0.25951 g, diferencia 1.9e-08 g)
+  evento = 'LAQUILA_2009_HW1 (20090406)', estación = 'HW1', Mw = 6.3, mecanismo = normal
+  Rjb = None, Rrup = None, vs30 = None  → desconocidos, no 0
+  RecordFilter(Mw 6–7, Rjb 0–30 km, vs30 360–800 m/s): pasa = True, sin comprobar por falta de dato = ('Rjb', 'Rrup', 'vs30')
+
+Con EPICENTRAL_DISTANCE_KM = 5.0, VS30_M/S = 550 y UNITS = m/s^2: Rjb = None, Rrup = None, vs30 = 550.0, PGA = 0.25951 g
+  La distancia epicentral no es Rjb (en la 1.2 se copiaba como Rjb y además como Rrup).
+
+Con JOYNER_BOORE_DISTANCE_KM = 0.0 (estación sobre la proyección de la rotura): Rjb = 0.0, Rrup = 4.6; un filtro Rjb 10–50 km lo excluye (Rjb = 0 es un dato).

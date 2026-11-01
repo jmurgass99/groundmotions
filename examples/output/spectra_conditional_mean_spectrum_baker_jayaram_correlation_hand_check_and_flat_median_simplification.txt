@@ -1,0 +1,19 @@
+T* = 0.759 s, Sa* = Se_EC8(T*) = 0,30·1,2·2,5·0,5/0.759 = 0.5929 g
+
+   T [s] ρ paquete ρ a mano  CMS ε=1  CMS ε=2 a mano ε=2  Se EC8
+   0.050    0.4846   (T<0,109)   0.4241   0.3034     0.3034  0.5400
+   0.100    0.3520   (T<0,109)   0.3891   0.2553     0.2553  0.7200
+   0.200    0.5310   0.5310   0.4371   0.3223     0.3223  0.9000
+   0.300    0.6668   0.6668   0.4774   0.3844     0.3844  0.9000
+   0.500    0.8478   0.8478   0.5370   0.4865     0.4865  0.9000
+   0.759    1.0000   1.0000   0.5929   0.5929     0.5929  0.5929
+   1.000    0.8992   0.8992   0.5553   0.5201     0.5201  0.4500
+   1.500    0.7532   0.7532   0.5050   0.4302     0.4302  0.3000
+   2.000    0.6528   0.6528   0.4731   0.3775     0.3775  0.2250
+   3.000    0.5179   0.5179   0.4334   0.3168     0.3168  0.1000
+   4.000    0.4285   0.4285   0.4089   0.2820     0.2820  0.0563
+
+ρ del paquete frente a la fórmula para T_mín ≥ 0,109 s: máx. diferencia 1.1e-16.
+Simetría ρ(T1, T2) = ρ(T2, T1): máx. diferencia 0.0e+00; ρ(T*, T*) = 1.0.
+En T* el «CMS» vale Sa* para cualquier ε (0.5929 y 0.5929 g); lejos de T* cae como exp(−ε·σ·(1 − ρ)): en T = 0,05 s, 0.51·Sa* con ε = 2.
+El «CMS» con ε = 2 queda por debajo del espectro EC8 en 5 de 11 periodos; con mediana plana, sin embargo, sube por encima del EC8 en periodos largos (0.282 frente a 0.056 g en 4 s): es el efecto de no usar un GMPE.

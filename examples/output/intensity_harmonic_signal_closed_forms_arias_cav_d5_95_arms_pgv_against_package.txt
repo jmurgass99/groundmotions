@@ -1,0 +1,13 @@
+a(t) = 0.3 g · sen(2π·2.0·t), T = 10.0 s (20 ciclos), Δt = 0.005 s, 2001 muestras
+
+  medida           paquete    cerrada fórmula       diferencia
+  Ia [m/s]          6.9343     6.9343 π·A²·T/(4g)      -0.000 %
+  CAV [m/s]        18.7296    18.7357 2·A·T/π          -0.033 %
+  D5-95 [s]         8.9950     9.0000 0,90·T           -0.056 %
+  D5-75 [s]         6.9950     7.0000 0,70·T           -0.071 %
+  a_rms [m/s²]      2.0810     2.0810 A/√2             -0.000 %
+  PGV [m/s]         0.4682     0.4684 A/(π·f)          -0.033 %
+
+Mayor diferencia: 0.07 %. D5-95 y D5-75 difieren por la oscilación de H(t) alrededor de t/T (amplitud 1/(4πfT) = 0.40 % de T) y por el paso de 0.005 s; CAV, por los trapecios sobre |sen|, que tiene un pico en cada cero; PGV, por la suma rectangular de SeismicRecord.PGV.
+
+Mismas medidas con la entrada en g (g_units=True): Ia = 6.9343 m/s, CAV = 18.7296 m/s (idénticas: la conversión interna usa g = 9,81)

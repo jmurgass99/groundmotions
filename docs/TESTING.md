@@ -2,52 +2,27 @@
 
 ## Suites
 
-- `tests/test_seismic_records.py` — suite original (record, spectra, scaling, selection, validators).
-- `tests/test_services.py` — capa funcional `services/`.
-- `tests/test_api.py` — endpoint REST FastAPI (`/api/records/*`).
-- `tests/test_seismodyn_bridge.py` — puente con DynamicsJm (fallback Sa(T1) si no esta instalado).
-- `tests/test_exceptions.py` — jerarquia de excepciones y backward-compat.
-- `tests/test_property_invariants.py` — invariantes property-based (hypothesis).
+- `tests/test_seismic_records.py` — suite original (registro, espectros, escalado, selección, validadores).
+- `tests/test_golden_el_centro.py`, `tests/test_response_spectrum_numeric.py` — anclas externas: El Centro 1940 NS
+  (fichas W00010 y W00021) y las hojas de espectros del ejercicio HW1.
+- `tests/test_golden_fichas_seismic_records.py` — fichas W00934, W00034 y W00027.
+- `tests/test_correcciones_1_3_0.py` — una prueba por corrección de la 1.3.0, con su oráculo (solución exacta
+  para excitación lineal a trozos, cálculos a mano).
+- `tests/test_renadic_no_inventa_metadatos.py`, `tests/test_b51_from_at2_y_selection_no_inventan_datos.py`,
+  `tests/test_ec8_obligatorio_vs_recomendado.py` — contratos de «no inventar datos» y de criterios obligatorios.
+- `tests/test_services.py`, `tests/test_api.py`, `tests/test_seismodyn_bridge.py`, `tests/test_exceptions.py`,
+  `tests/test_property_invariants.py` (hypothesis) y el resto, por módulo.
+- `tests/test_examples.py` — ejecuta cada script de `examples/` como subproceso (código de salida 0 y salida no vacía).
 
-## Markers
+## Marcadores
 
-Definidos en `pyproject.toml`:
+Definidos en `pyproject.toml`: `slow`, `integration`, `api`, `property`, `network`.
 
-| Marker         | Uso                                                      |
-| -------------- | -------------------------------------------------------- |
-| `unit`         | Tests unitarios rapidos (services, exceptions).          |
-| `integration`  | API y bridges entre paquetes.                            |
-| `slow`         | Tests con tiempo notable.                                |
-| `property`     | Hypothesis (invariantes).                                |
-| `seismodyn`   | Requieren (o ejercitan el fallback de) DynamicsJm.       |
-
-Ejemplos:
-
-```powershell
-# Solo unit
-python -m pytest tests/ -m unit
-
-# Excluir slow / property
-python -m pytest tests/ -m "not slow and not property"
+```bash
+python -m pytest -q                       # suite completa (incluye los ejemplos)
+python -m pytest -q -m "not integration"  # sin API ni puentes
+python -m pytest -q --deselect tests/test_examples.py
 ```
 
-## Cobertura
-
-Gate global del 75 % (`fail_under = 75` en `[tool.coverage.report]`).
-Modulos opcionales/IO-pesados estan en `omit` (visualization, export,
-database, parsers/esm, parsers/csv_parser, api/*, integration/*).
-
-```powershell
-.\scripts\run_coverage.ps1
-```
-
-Reporte HTML en `htmlcov/index.html`.
-
-## Hypothesis
-
-Configurado con `max_examples=15` y `deadline=None` por defecto para
-mantener la suite < 60 s. Para una ejecucion mas exhaustiva:
-
-```powershell
-$env:HYPOTHESIS_PROFILE = "ci"; python -m pytest tests/test_property_invariants.py
-```
+El CI (`.github/workflows/ci.yml`) instala `.[test,api,ui]` y corre `pytest -q --timeout=120` en ubuntu y
+windows con Python 3.11, 3.12 y 3.13. No hay umbral de cobertura configurado.

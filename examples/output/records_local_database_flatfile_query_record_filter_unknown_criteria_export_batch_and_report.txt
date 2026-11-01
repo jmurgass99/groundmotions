@@ -1,0 +1,24 @@
+LocalDatabase('local_db'): 6 registros, flat-file = metadata.csv
+Filtro: Mw 6,0–7,5; Rjb 5–40 km; vs30 180–800 m/s
+
+  registro        Mw   Rjb  Rrup   vs30    PGA  pasa  sin comprobar
+  ElCentro_NS   6.95     —   6.1    213  0.349    sí  Rjb
+  LAquila_HW1   6.30     —     —      —  0.259    sí  Rjb, Rrup, vs30
+  SYN01         6.20  12.0  14.0    380  0.250    sí  —
+  SYN02         7.10   0.0   3.5    520  0.450    no  —
+  SYN03            —  25.0     —    300  0.150    sí  Mw, Rrup
+  SYN04         5.40  45.0  47.0    760  0.080    no  —
+
+db.query(filtro) devuelve 4 registros (la tabla: 4); 3 de ellos entran con algún criterio sin comprobar.
+SYN02 tiene Rjb = 0.0 (sobre la rotura): es un dato y el Rjb mínimo de 5 km lo excluye; hasta la 1.2 se tomaba por desconocido y pasaba.
+
+export_batch: 12 ficheros (4 registros × 3 formatos) en out/local_db_export/
+Memoria Markdown (selection_report):
+  | # | Name | Event | Mw | Rjb (km) | Vs30 (m/s) | PGA (g) | SF | Scaled PGA (g) |
+  |---|------|-------|----|----------|------------|---------|----|---------------|
+  | 1 | ElCentro_NS | Imperial Valley-02 | 6.95 | — | 213 | 0.349 | 1.000 | 0.349 |
+  | 2 | LAquila_HW1 | L'Aquila 2009 | 6.30 | — | — | 0.259 | 1.000 | 0.259 |
+  | 3 | SYN01 | sintético | 6.20 | 12.0 | 380 | 0.250 | 1.000 | 0.250 |
+  | 4 | SYN03 | sintético | — | 25.0 | 300 | 0.150 | 1.000 | 0.150 |
+
+PEERDatabase.search: NotImplementedError — Remote search not implemented for peer. Registros en la caché local: 0

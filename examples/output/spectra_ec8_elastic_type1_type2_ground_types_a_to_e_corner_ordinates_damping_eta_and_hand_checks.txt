@@ -1,0 +1,31 @@
+a_g = 0.3 g, γ_I = 1,0, ξ = 5 % (η = 1). Se en g.
+
+  tipo terreno     S   T_B   T_C  T_D Se(0)=a_g·S  meseta  Se(T_C)  Se(T_D)  Se(4 s) máx|paq−mano|
+     1       A  1.00  0.15  0.40  2.0      0.3000  0.7500   0.7500   0.1500   0.0375       0.0e+00
+     1       B  1.20  0.15  0.50  2.0      0.3600  0.9000   0.9000   0.2250   0.0563       1.1e-16
+     1       C  1.15  0.20  0.60  2.0      0.3450  0.8625   0.8625   0.2587   0.0647       0.0e+00
+     1       D  1.35  0.20  0.80  2.0      0.4050  1.0125   1.0125   0.4050   0.1013       2.2e-16
+     1       E  1.40  0.15  0.50  2.0      0.4200  1.0500   1.0500   0.2625   0.0656       5.6e-17
+     2       A  1.00  0.05  0.25  1.2      0.3000  0.7500   0.7500   0.1563   0.0141       2.8e-17
+     2       B  1.35  0.05  0.25  1.2      0.4050  1.0125   1.0125   0.2109   0.0190       2.2e-16
+     2       C  1.50  0.10  0.25  1.2      0.4500  1.1250   1.1250   0.2344   0.0211       5.6e-17
+     2       D  1.80  0.10  0.30  1.2      0.5400  1.3500   1.3500   0.3375   0.0304       0.0e+00
+     2       E  1.60  0.05  0.25  1.2      0.4800  1.2000   1.2000   0.2500   0.0225       2.2e-16
+
+Todas las ordenadas del paquete coinciden con las fórmulas a mano (máx. diferencia 2.2e-16 g).
+design_spectrum('EU', q = 1) = Sa_EC8 Tipo 1 en 81 periodos de 0 a 4 s para los cinco terrenos.
+
+Corrección por amortiguamiento, terreno C Tipo 1: η = √(10/(5 + ξ))
+  ξ [%]      η Se(T_C) [g] Se(1 s) [g] Se(1 s)/Se5%
+      2  1.195      1.0309      0.6185        1.195
+      5  1.000      0.8625      0.5175        1.000
+     10  0.816      0.7042      0.4225        0.816
+     20  0.632      0.5455      0.3273        0.632
+  En T = 0 la ordenada no depende de η: Se(0; ξ = 2 %) = 0.3450 g = a_g·S = 0.3450 g.
+
+Tipo 1 frente a Tipo 2 en terreno C con la misma a_g = 0.3 g (en la norma cada tipo tiene su propia a_g):
+  T = 0.10 s: Tipo 1 0.604 g, Tipo 2 1.125 g → mayor el Tipo 2
+  T = 0.25 s: Tipo 1 0.862 g, Tipo 2 1.125 g → mayor el Tipo 2
+  T = 0.50 s: Tipo 1 0.862 g, Tipo 2 0.562 g → mayor el Tipo 1
+  T = 1.00 s: Tipo 1 0.517 g, Tipo 2 0.281 g → mayor el Tipo 1
+  T = 2.00 s: Tipo 1 0.259 g, Tipo 2 0.084 g → mayor el Tipo 1

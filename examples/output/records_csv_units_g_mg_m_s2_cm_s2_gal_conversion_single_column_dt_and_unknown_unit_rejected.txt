@@ -1,0 +1,15 @@
+Tramo 0–10 s de El Centro NS: 501 muestras, PGA = 3.4211 m/s² → a mano 0.34886 g con g = 9.80665
+
+   unidad separador          1.ª fila de datos  PGA leída [g]     error
+        g      coma        0.000,-1.428068e-03        0.34886  -0.0000%
+       mg p. y coma        0.000;-1.428068e+00        0.34886  -0.0000%
+     m/s²   espacio        0.000 -1.400456e-02        0.34886  +0.0000%
+    cm/s2 tabulador        0.000 -1.400456e+00        0.34886  +0.0000%
+      gal      coma        0.000,-1.400456e+00        0.34886  +0.0000%
+
+Las cinco lecturas coinciden (dispersión 1.2e-07, del orden del redondeo a 7 cifras); la ficha da 0.34874 g porque el .npy se generó con g = 9,81 (-0.034 %).
+
+Una columna sin dt: ValueError «Single-column accelerogram requires explicit `dt`.»
+Con dt = 0.02 s: 501 muestras, duración 10.00 s, PGA 0.34886 g
+unidad 'ft/s2': ValueError «Unidad de aceleración no reconocida: 'ft/s2'»
+unidad 'm/s^3': ValueError «Unidad de aceleración no reconocida: 'm/s^3'»

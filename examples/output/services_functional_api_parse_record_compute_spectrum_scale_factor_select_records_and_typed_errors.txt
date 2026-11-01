@@ -1,0 +1,12 @@
+parse_record: ElCentro_services, 2688 muestras, Δt = 0.02 s, 53.74 s, PGA = 0.3487 g, PGV = 39.3 cm/s, D5-95 = 24.42 s
+compute_spectrum: 80 periodos, Sa máx = 0.921 g en T = 0.25 s; igual a ResponseSpectrum: True
+compute_scale_factor(uniform): SF = 1.0823, recortado 1.0823, en límites True, extras ['T_high', 'T_low', 'mean_ratio']
+compute_scale_factor(peak): SF = 1.0323, recortado 1.0323, en límites True, extras ['PGA_record_g', 'PGA_target_g']
+  SpectralScaler directo: SF = 1.0823
+select_records: 4 candidatos → 3 tras filtro Mw 6–7 → 2: ElCentro_services (SF 1.08, Mw None), SYN2 (SF 3.52, Mw 6.8)
+
+Errores tipados (todos son RecordError y ValueError):
+  parse_record fmt='xyz': ParseError (ValueError: True) «Formato no soportado: 'xyz'»
+  compute_scale_factor T_low ≥ T_high: ScalingError (ValueError: True) «Rango [T_low, T_high] invalido»
+  select_records n_select = 0: SelectionError (ValueError: True) «n_select debe ser > 0»
+  compute_spectrum n_T = 1: RecordError (ValueError: True) «n_T debe ser >= 2»

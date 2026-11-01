@@ -1,0 +1,14 @@
+SpectrumDefinition 'EC8_T1_C_025g': 41 puntos, ξ = 0.05, Sa(0) = 0.2875 g, meseta 0.7188 g, Sa(4 s) = 0.0539 g
+LoadCase 'RS_X': tipo ResponseSpectrum, patterns (('EC8_T1_C_025g', 9.80665),) (Sa[g]·9,80665 = m/s²), Mass Source (('DEAD', 1.0), ('LIVE', 0.3))
+
+apply_spectrum_to_model: casos ['DEAD', 'LIVE', 'MODAL'] → ['DEAD', 'LIVE', 'MODAL', 'RS_X']
+  campos conservados: {'project': True, 'stories': True, 'combinations': True, 'elements': True}
+  Model.to_dict → 3560 caracteres en out/modelo_con_espectro.json; ¿aparece la función espectral (sus Sa) en el modelo? False; ¿la dirección U1? False
+  Repetir con case_name existente: 4 casos (se conserva el existente, no se duplica)
+
+Rechazos:
+  modelo sin caso modal: ValueError «El modelo debe contener un caso modal previo (buscado 'MODAL') antes de agregar un espectro de respuesta.»
+  modelo sin Mass Source: ValueError «El modelo debe tener una Mass Source definida antes de aplicar un espectro.»
+  caso sin Mass Source: ValueError «Mass Source es obligatoria para construir un caso de espectro de respuesta.»
+  periodos y Sa de distinta longitud: ValueError «Longitud de períodos (41) != aceleraciones (40)»
+  amortiguamiento 1,5: ValueError «damping_ratio debe estar en [0, 1], obtenido 1.5»

@@ -1,0 +1,15 @@
+build_ida_inputs: T1 = 0.759 s, ξ = 0.05, IM = Sa_T1, 8 entradas; la primera: {'name': 'ElCentro_NS', 'SF': 0.5, 'dt': 0.02, 'npts': 2688}
+seismodyn instalado: False
+run_ida_via_dynamicsjm: used_dynamicsjm = False; extras = {'note': 'fallback Sa(T1) — DynamicsJm no disponible'}
+
+  registro       SF Sa(T1) puente [g] directo [g] SF·Sa(T1; 1)
+  ElCentro_NS   0.5            0.2877      0.2877       0.2877
+  ElCentro_NS   1.0            0.5755      0.5755       0.5755
+  ElCentro_NS   1.5            0.8632      0.8632       0.8632
+  ElCentro_NS   2.0            1.1509      1.1509       1.1509
+  LAquila_HW1   0.5            0.1782      0.1782       0.1782
+  LAquila_HW1   1.0            0.3563      0.3563       0.3563
+  LAquila_HW1   1.5            0.5345      0.5345       0.5345
+  LAquila_HW1   2.0            0.7127      0.7127       0.7127
+
+Máxima diferencia entre el puente, el cálculo directo y la linealidad: 6.2e-14 g. La curva IDA (respuesta frente a IM) la tiene que dar un modelo estructural; el puente solo aporta la IM.

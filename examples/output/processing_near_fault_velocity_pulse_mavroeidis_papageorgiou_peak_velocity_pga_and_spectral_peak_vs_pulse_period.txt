@@ -1,0 +1,9 @@
+Pulso M&P: V_p = 1.0 m/s, f_p = 0.5 Hz (T_p = 2.0 s), Δt = 0.01 s, ξ = 5 %
+
+     γ      ν PGV [m/s] dura [s] PGA paq. [g] PGA anal. [g] PGD [m] d_fin [m] T(PSV máx) [s]  /T_p PSV máx [m/s]
+   2.0  0.000    1.0000     3.98       0.2901        0.2901   0.309    -0.000            1.7  0.85         2.494
+   1.5  0.000    1.0000     2.98       0.2815        0.2817   0.430     0.255            1.7  0.85         2.045
+   2.0  1.571    0.8696     3.98       0.3202        0.3202   0.424    -0.000            1.8  0.90         2.561
+
+Con ν = 0 la velocidad máxima es V_p y el pulso dura γ/f_p (4 s con γ = 2, 3 s con γ = 1,5; la columna mide entre la primera y la última muestra no nula). La PGA por diferencias centradas difiere de la analítica como mucho un 0.05 %. El pico de PSV cae entre 0.85·T_p y 0.90·T_p.
+∫a dt = -1.11e-16 m/s (la velocidad empieza y acaba en 0): el pulso no deja velocidad residual.

@@ -1,0 +1,33 @@
+14 entradas de catálogo (solo metadatos, sin forma de onda):
+  nombre                     evento                             Mw   Rrup   vs30    PGA mecanismo   base
+  RSN1086_NORTHR_SYL360      Northridge-01                    6.69    5.3    440  0.604 reverse     PEER NGA-West2
+  RSN752_LOMAP_CAP000        Loma Prieta                      6.93   15.2    289  0.529 oblique     PEER NGA-West2
+  RSN6_IMPVALL_I-ELC180      Imperial Valley-02 (El Centro)   6.95    6.1    213  0.281 strike-slip PEER NGA-West2
+  RSN1119_KOBE_TAK000        Kobe                             6.90    1.5    256  0.611 strike-slip PEER NGA-West2
+  RSN1244_CHICHI_CHY101-N    Chi-Chi                          7.62    9.9    259  0.353 reverse     PEER NGA-West2
+  Concepcion_2010_CCSP_L     Maule 2010 (Concepcion centro)   8.80  110.0    350  0.650 reverse     RENADIC
+  Llolleo_1985_N10E          Valparaiso 1985                  7.80   42.0    380  0.669 reverse     RENADIC
+  Constitucion_2010_L        Maule 2010                       8.80   85.0    550  0.640 reverse     RENADIC
+  Angol_2010_L               Maule 2010                       8.80   70.0    400  0.930 reverse     RENADIC
+  ConcepcionCentro_2010_L    Maule 2010                       8.80  109.0    305  0.400 reverse     RENADIC
+  LAquila_2009_AQK_EW        L'Aquila 2009-04-06              6.30    4.6    717  0.330 normal      ESM (INGV)
+  HW1_R1_low                 HW1 record 1 (low PGA)           6.00   20.0    360  0.200 strike-slip UPC HW1
+  HW1_R2_med                 HW1 record 2 (medium PGA)        6.50   15.0    300  0.300 reverse     UPC HW1
+  HW1_R3_high                HW1 record 3 (high PGA)          7.00    8.0    270  0.400 reverse     UPC HW1
+
+Registros RENADIC del Maule 2010 (Mw 8.8): 4 de 5; PGA máxima del catálogo: Angol_2010_L (0.930 g)
+
+load_peer_at2(fixture, entry=RSN6_IMPVALL_I-ELC180): 10 muestras, Δt = 0.005 s, PGA medida 0.050 g; metadato PGA del catálogo 0.281 g
+  Mw = 6.95, Rrup = 6.09 km, Rjb = None (no se copia Rrup)
+load_renadic_dat(component=0): 10 muestras, PGA 0.080 g, Mw 7.8, Rrup 42.0, Rjb None
+load_renadic_dat(component=1): 10 muestras, PGA 0.040 g, Mw 7.8, Rrup 42.0, Rjb None
+load_renadic_dat(component=2): 10 muestras, PGA 0.010 g, Mw 7.8, Rrup 42.0, Rjb None
+  component=3: ValueError «component=3 no existe; el fichero tiene 3 columna(s) de aceleracion (0..2).»
+
+load_laquila() sin ruta: 4001 muestras × 0.005 s, PGA 0.330 g (catálogo 0.330 g), base = 'ESM (INGV) (synthetic placeholder)'
+  ruta inexistente: FileNotFoundError «L'Aquila ESM file not found: AQK_EW_mal_escrito.asc»
+
+HW1 (sustitutos sintéticos de los tres registros del ejercicio):
+  HW1_R1_low   PGA 0.200 g (catálogo 0.20), 20 s × 0.01 s, base = 'UPC HW1 (synthetic placeholder)'
+  HW1_R2_med   PGA 0.300 g (catálogo 0.30), 20 s × 0.01 s, base = 'UPC HW1 (synthetic placeholder)'
+  HW1_R3_high  PGA 0.400 g (catálogo 0.40), 20 s × 0.01 s, base = 'UPC HW1 (synthetic placeholder)'

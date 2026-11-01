@@ -1,0 +1,30 @@
+PGA = 1.0 g, PGV = 121.92 cm/s, PGD = 91.44 cm;  a·d/v² = 6.03
+
+  ξ [%]   pct    α_A    α_V    α_D a mano α_A T_c [s] T_d [s] Sa meseta [g] Sv [cm/s] Sd [cm]
+      2  50.0  2.739  2.026  1.633      2.739   0.578   3.798         2.739     247.0   149.3
+      5  50.0  2.116  1.650  1.385      2.116   0.609   3.957         2.116     201.2   126.7
+     10  50.0  1.644  1.366  1.198      1.644   0.649   4.134         1.644     166.5   109.6
+      2  84.1  3.659  2.916  2.418      3.659   0.622   3.908         3.659     355.5   221.1
+      5  84.1  2.706  2.302  2.006      2.706   0.664   4.107         2.706     280.6   183.4
+     10  84.1  1.985  1.837  1.694      1.985   0.723   4.345         1.985     224.0   154.9
+
+Espectro mediano con ξ = 5 % (Sa en g; rama que manda):
+  T =   0.020 s  Sa =  1.0000 g  S_d =    0.01 cm   PGA
+  T =   0.030 s  Sa =  1.0000 g  S_d =    0.02 cm   PGA
+  T =   0.060 s  Sa =  1.4351 g  S_d =    0.13 cm   rampa log-log
+  T =   0.125 s  Sa =  2.1156 g  S_d =    0.82 cm   α_A·PGA
+  T =   0.300 s  Sa =  2.1156 g  S_d =    4.73 cm   α_A·PGA
+  T =   0.600 s  Sa =  2.1156 g  S_d =   18.92 cm   α_A·PGA
+  T =   0.700 s  Sa =  1.8414 g  S_d =   22.41 cm   ω·α_V·PGV
+  T =   1.000 s  Sa =  1.2890 g  S_d =   32.02 cm   ω·α_V·PGV
+  T =   2.000 s  Sa =  0.6445 g  S_d =   64.04 cm   ω·α_V·PGV
+  T =   3.900 s  Sa =  0.3305 g  S_d =  124.88 cm   ω·α_V·PGV
+  T =   4.000 s  Sa =  0.3187 g  S_d =  126.69 cm   ω²·α_D·PGD
+  T =   6.000 s  Sa =  0.1417 g  S_d =  126.69 cm   ω²·α_D·PGD
+  T =  10.000 s  Sa =  0.0510 g  S_d =  126.69 cm   ω²·α_D·PGD
+  T =  20.000 s  Sa =  0.0106 g  S_d =  104.84 cm   S_d → PGD
+  T =  33.000 s  Sa =  0.0034 g  S_d =   91.44 cm   S_d → PGD
+  T =  50.000 s  Sa =  0.0015 g  S_d =   91.44 cm   S_d → PGD
+
+Continuidad (variación entre T·(1 − 1e-6) y T·(1 + 1e-6)): en T_c = 0.609 s 1.0e-06; en T_d = 3.957 s 3.0e-06. Con esquinas fijas en 0,5 y 4 s (versión 1.2) el salto en 0,5 s era de 2,12 g a 2.58 g para este movimiento.
+Cociente 84,1 % / mediana en T = 0,3; 1; 5 s: 1.279, 1.395, 1.448

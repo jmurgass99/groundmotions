@@ -1,0 +1,19 @@
+Filtro: Mw 6,0–7,5; Rjb 0–50 km; vs30 180–800 m/s
+  excluido SYN04: Mw 5.6, Rjb 15.0, vs30 400.0
+  excluido SYN05: Mw 6.2, Rjb 70.0, vs30 380.0
+  excluido SYN06: Mw 6.7, Rjb 30.0, vs30 150.0
+  excluido SYN09: Mw 7.9, Rjb 40.0, vs30 300.0
+
+12 candidatos → 8 tras el filtro → 7 seleccionados (orden por error espectral):
+   # registro         SF en límites  MSE [g²]    PGA PGA esc. sin comprobar  
+   1 LAquila_HW1   1.539       True   0.01515  0.259    0.399 Rjb, Rrup, vs30
+   2 SYN07         1.325       True   0.01522  0.280    0.371 Mw, Rrup       
+   3 ElCentro_NS   1.082       True   0.01546  0.349    0.377 Rjb            
+   4 SYN10         1.355       True   0.03320  0.240    0.325 —              
+   5 SYN03         0.964       True   0.06936  0.250    0.241 —              
+   6 SYN08         1.072       True   0.07832  0.350    0.375 —              
+   7 SYN02         1.087       True   0.09764  0.220    0.239 —              
+  3 de 7 entran con algún criterio sin comprobar (dato desconocido).
+
+EC8 §3.2.3.1.2 del lote elegido: n = 7 (True), PGA media 0.333 g frente a a_g·S 0.360 g (False), mín(media/Se) = 0.674 (False) → False
+Los factores individuales minimizan el error de cada registro, no garantizan la media: hace falta un factor común λ = 1.336 (ver el ejemplo de validación EC8).
