@@ -1,14 +1,16 @@
 """
 GroundMotions — Seismic Ground Motion Selection and Scaling
 ==============================================================
-Selects and scales accelerograms per EC8, ASCE 7-22, NSR-10.
+Reads, processes, selects and scales accelerograms; response spectra,
+code spectra (EN 1998-1 and simplified ASCE 7 / NSR-10 shapes) and
+EC8 §3.2.3.1.2 checks of a scaled set.
 
 Usage
 -----
 >>> from groundmotions import SeismicRecord, SpectralScaler, EC8Validator
->>> record = SeismicRecord.from_at2("ElCentro.AT2")
->>> scaler = SpectralScaler(target_spectrum, T_range=(0.2, 2.0))
->>> SF = scaler.scale_factor(record)
+>>> record = SeismicRecord.from_at2("ElCentro.AT2")          # accel in g
+>>> scaler = SpectralScaler(target_T, target_Sa, T_low=0.2, T_high=2.0)
+>>> SF = scaler.scale_factor_uniform(record)["SF_clipped"]
 """
 from .record import SeismicRecord, RecordMetadata
 from .spectra import ResponseSpectrum
@@ -50,7 +52,7 @@ __all__ = [
     "RecordError", "ParseError", "ScalingError", "SelectionError",
     "CodeError", "DependencyError",
 ]
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 
 from . import sap_bridge
 

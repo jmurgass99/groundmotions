@@ -2,10 +2,16 @@
 integration/seismodyn_bridge.py — Puente con DynamicsJm para IDA.
 
 Convierte un conjunto de :class:`SeismicRecord` (registros escalados) en
-las entradas que espera DynamicsJm (`run_ida`), delegando la ejecucion
-si la dependencia esta disponible. En caso contrario se ofrece un
-*fallback analitico* que estima el indicador IDA (max Sa(T1) escalado)
-sin requerir DynamicsJm — util para pruebas y entornos minimos.
+un diccionario de entradas e intenta delegar en
+``seismodyn.services.analysis.run_ida``. En caso contrario se ofrece un
+*fallback analitico* que calcula la medida de intensidad Sa(T1) de cada
+registro escalado — no un IDA.
+
+Limite conocido: la firma actual de seismodyn es
+``run_ida(ShearBuildingInput, record_accel, dt, ...)`` y este puente le pasa
+un unico diccionario sin acelerogramas, asi que con seismodyn instalado la
+llamada falla, se registra un aviso y se usa igualmente el fallback
+(``used_dynamicsjm=False``).
 """
 from __future__ import annotations
 

@@ -66,9 +66,16 @@ class ScaleRequest(BaseModel):
 
 
 class CandidateMeta(BaseModel):
-    Mw: float = 6.5
-    Rjb: float = 20.0
-    vs30: float = 360.0
+    """Candidato SINTETICO (ruido blanco modulado) con los metadatos dados.
+
+    Mw, Rjb y vs30 son opcionales: si no se envian quedan desconocidos
+    (None) y el filtro no los usa. Antes valian 6.5 / 20 km / 360 m/s por
+    defecto, de modo que un candidato sin datos pasaba los filtros como si
+    los cumpliera.
+    """
+    Mw: float | None = None
+    Rjb: float | None = None
+    vs30: float | None = None
     seed: int = 42
     PGA_g: float = 0.20
 
@@ -203,10 +210,12 @@ def create_router() -> APIRouter:
 # ---------------------------------------------------------------------------
 def create_app() -> FastAPI:
     """Construye la app FastAPI standalone."""
+    from .. import __version__
+
     app = FastAPI(
         title="GroundMotions API",
         description="Seleccion y escalado de registros sismicos",
-        version="1.2.0",
+        version=__version__,
     )
     app.include_router(create_router())
     return app

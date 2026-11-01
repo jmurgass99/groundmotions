@@ -3,6 +3,10 @@ spectra.py — Response spectrum calculation from accelerogram.
 
 Computes Sa(T, ξ) by numerical integration of the SDOF EOM
 using the Newmark-β method (linear acceleration, γ=0.5, β=1/6).
+The integration step is the record Δt subdivided so that it never
+exceeds T/50 (ground acceleration linearly interpolated between
+samples), which keeps the conditionally stable β=1/6 scheme stable
+and accurate down to T → 0. Sa is the pseudo-acceleration ω²·Sd in g.
 """
 from __future__ import annotations
 import logging
@@ -10,6 +14,10 @@ import numpy as np
 from dataclasses import dataclass
 
 _LOG = logging.getLogger("groundmotions")
+
+#: Subpasos por periodo: el paso de integración nunca supera T/50 (ver `_compute`),
+#: la misma regla con la que la ficha W00021 obtiene S_d(0,444 s) = 3,79 cm.
+_STEPS_PER_PERIOD = 50.0
 
 
 @dataclass
@@ -61,7 +69,10 @@ class ResponseSpectrum:
 
         for T in self.T_array:
             if T <= 0:
-                Sa_list.append(self.record.PGA() * self.g)
+                # Oscilador infinitamente rígido: Sa(T=0) = PGA, en g como el
+                # resto del array. Antes se devolvía PGA·g (m/s²) en un array
+                # en g: El Centro daba Sa(0) = 3,42 «g» con PGA 0,349 g.
+                Sa_list.append(self.record.PGA())
                 Sd_list.append(0.0)
                 continue
 
@@ -69,8 +80,19 @@ class ResponseSpectrum:
             c     = 2 * self.xi * omega   # c = 2ξω (mass-normalized)
             k     = omega**2              # k = ω² (mass-normalized)
 
+            # Aceleración lineal (β = 1/6) es condicionalmente estable:
+            # Δt/T ≤ √3/π ≈ 0,551. Con el Δt del registro, los periodos cortos
+            # divergían (El Centro, Δt = 0,02 s: Sa = inf para T ≤ 0,03 s y
+            # 2,31 g en T = 0,036 s). Se subdivide el paso hasta h ≤ T/50 con
+            # a_g interpolada linealmente entre muestras (la misma hipótesis
+            # de excitación lineal a trozos); con Δt ≤ T/50 no cambia nada.
+            n_sub = max(1, int(np.ceil(dt / (T / _STEPS_PER_PERIOD) - 1e-9)))
+            h = dt / n_sub
+
             # Effective stiffness
-            k_eff = k + gamma / (beta * dt) * c + 1 / (beta * dt**2)
+            k_eff = k + gamma / (beta * h) * c + 1 / (beta * h**2)
+            c_v = 1 / (beta * h) + gamma / beta * c
+            c_a = 1 / (2 * beta) + h * (gamma / (2 * beta) - 1) * c
 
             u  = 0.0
             v  = 0.0
@@ -79,23 +101,22 @@ class ResponseSpectrum:
             u_max = 0.0
 
             for i in range(1, n):
-                dag = ag[i] - ag[i - 1]
+                dag = (ag[i] - ag[i - 1]) / n_sub
 
-                # Effective load increment
-                dP_eff = (-dag
-                          + (1 / (beta * dt) + gamma / beta * c) * v
-                          + (1 / (2 * beta) + dt * (gamma / (2 * beta) - 1) * c) * a)
+                for _ in range(n_sub):
+                    # Effective load increment
+                    dP_eff = -dag + c_v * v + c_a * a
 
-                du = dP_eff / k_eff
-                dv = gamma / (beta * dt) * du - gamma / beta * v + dt * (1 - gamma / (2 * beta)) * a
-                da = 1 / (beta * dt**2) * du - 1 / (beta * dt) * v - 1 / (2 * beta) * a
+                    du = dP_eff / k_eff
+                    dv = gamma / (beta * h) * du - gamma / beta * v + h * (1 - gamma / (2 * beta)) * a
+                    da = 1 / (beta * h**2) * du - 1 / (beta * h) * v - 1 / (2 * beta) * a
 
-                u += du
-                v += dv
-                a += da
+                    u += du
+                    v += dv
+                    a += da
 
-                if abs(u) > u_max:
-                    u_max = abs(u)
+                    if abs(u) > u_max:
+                        u_max = abs(u)
 
             # Sa = pseudo-acceleration, Sd = max displacement
             Sd = u_max                   # [m]

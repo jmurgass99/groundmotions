@@ -105,9 +105,12 @@ def test_load_laquila_synthetic_placeholder():
     assert "synthetic" in rec.metadata.database.lower()
 
 
-def test_load_laquila_missing_path_falls_back_to_synthetic():
-    rec = load_laquila(path=Path("does_not_exist.ascii"))
-    assert rec.PGA() == pytest.approx(LAQUILA_2009.PGA_g, rel=1e-6)
+def test_load_laquila_missing_path_raises_instead_of_synthetic():
+    """Antes una ruta mal escrita devolvía en silencio el ruido blanco
+    sintético con PGA 0,33 g y los metadatos de L'Aquila. Ahora solo
+    `path=None` pide el sustituto sintético."""
+    with pytest.raises(FileNotFoundError):
+        load_laquila(path=Path("does_not_exist.ascii"))
 
 
 # ------------------------------------------------------------------ HW1

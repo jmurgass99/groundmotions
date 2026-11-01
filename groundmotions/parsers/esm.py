@@ -11,7 +11,6 @@ Common header keys parsed here:
   EVENT_DATE_YYYYMMDD         → kept in metadata.event suffix
   MAGNITUDE_W                 → metadata.Mw
   NETWORK / STATION_CODE      → metadata.station
-  EPICENTRAL_DISTANCE_KM      → metadata.Rjb (used as proxy if Rjb absent)
   JOYNER_BOORE_DISTANCE_KM    → metadata.Rjb
   RUPTURE_DISTANCE_KM         → metadata.Rrup
   VS30_M/S                    → metadata.vs30
@@ -22,9 +21,11 @@ Common header keys parsed here:
 
 Notes
 -----
-The ESM ASCII spec evolves; if a field is missing it is silently
-skipped. FIXME: verify the exact header keys against a current ESM
-sample download — they are listed at https://esm-db.eu/#/products/format.
+A missing seismological field (Mw, Rjb, Rrup, vs30) is left as ``None``
+(unknown); no proxy is used (epicentral distance is not Rjb, Rjb is not
+Rrup). An unrecognised UNITS string falls back to cm/s² (the ESM
+default). The header keys have NOT been checked against a current ESM
+download: verify them at https://esm-db.eu/#/products/format.
 """
 from __future__ import annotations
 from pathlib import Path
@@ -128,14 +129,17 @@ def parse_esm(filepath: str | Path,
     t = np.arange(a.size) * dt
 
     # ----- metadata --------------------------------------------------
-    def _f(k: str, default: float = 0.0) -> float:
+    # Un campo ausente o ilegible es None (desconocido), nunca 0.0: Mw = 0 y
+    # vs30 = 0 son imposibles y Rjb/Rrup = 0 significa «sobre la rotura».
+    # Tampoco se usan sustitutos: la distancia epicentral no es Rjb y Rjb no
+    # es Rrup (Rjb <= Rrup siempre).
+    def _f(k: str) -> float | None:
         try:
-            return float(hdr.get(k, default))
-        except (TypeError, ValueError):
-            return default
+            return float(hdr[k])
+        except (KeyError, TypeError, ValueError):
+            return None
 
     fm  = hdr.get("FOCAL_MECHANISM", "").upper().strip()
-    rjb = _f("JOYNER_BOORE_DISTANCE_KM", _f("EPICENTRAL_DISTANCE_KM"))
     meta = metadata or RecordMetadata(
         name=filepath.stem,
         event=hdr.get("EVENT_NAME", "Unknown")
@@ -143,8 +147,8 @@ def parse_esm(filepath: str | Path,
                  if "EVENT_DATE_YYYYMMDD" in hdr else ""),
         station=f"{hdr.get('NETWORK','')}/{hdr.get('STATION_CODE','')}".strip("/"),
         Mw=_f("MAGNITUDE_W"),
-        Rjb=rjb,
-        Rrup=_f("RUPTURE_DISTANCE_KM", rjb),
+        Rjb=_f("JOYNER_BOORE_DISTANCE_KM"),
+        Rrup=_f("RUPTURE_DISTANCE_KM"),
         vs30=_f("VS30_M/S"),
         faulting=_FAULT_MAP.get(fm, "unknown"),
         PGA_g=float(np.max(np.abs(a))),

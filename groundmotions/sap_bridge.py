@@ -7,6 +7,7 @@ imponiendo la obligatoriedad de MassSource y la existencia previa del caso modal
 Cero acoplamiento con COM.
 """
 from __future__ import annotations
+import dataclasses
 from dataclasses import dataclass
 from typing import Sequence
 
@@ -49,8 +50,10 @@ def spectrum_to_response_spectrum_case(
         modal_case_name: Nombre del caso modal sobre el cual se proyecta el espectro.
         mass_source: MassSource explícita obligatoria.
         damping_ratio: Fracción de amortiguamiento crítico (por defecto 0.05 = 5%).
-        direction: Dirección de aplicación sísmica ("U1", "U2", "U3").
-        scale_factor: Factor de escala g (9.80665 m/s2).
+        direction: Dirección de aplicación sísmica ("U1", "U2", "U3"). Se
+            acepta por compatibilidad pero el LoadCase canónico no la guarda.
+        scale_factor: Factor de escala g (9.80665 m/s2): convierte Sa [g] a
+            m/s², válido si el modelo está en metros.
 
     Returns:
         Tupla (SpectrumDefinition, LoadCase).
@@ -86,11 +89,18 @@ def apply_spectrum_to_model(
     direction: str = "U1",
     scale_factor: float = 9.80665,
 ) -> Model:
-    """Aplica la función espectral y el caso de espectro sobre un Model canónico.
+    """Añade el caso de espectro de respuesta a un Model canónico.
 
     Valida que:
     1. El modelo contenga una MassSource.
-    2. Exista un caso de carga modal previo en `model.cases`.
+    2. Exista algún caso de carga modal previo en `model.cases` (no se
+       comprueba que se llame ``modal_case_name``).
+
+    Límites: el Model canónico no tiene campo para funciones espectrales,
+    así que la ``SpectrumDefinition`` (periodos y Sa) NO queda en el modelo
+    devuelto; para conservarla usa :func:`spectrum_to_response_spectrum_case`.
+    ``direction`` no se guarda en el LoadCase. Si ya existe un caso con
+    ``case_name``, se conserva el existente.
     """
     if model.mass_source is None:
         raise ValueError("El modelo debe tener una Mass Source definida antes de aplicar un espectro.")
@@ -115,19 +125,10 @@ def apply_spectrum_to_model(
     if not any(c.name == case_name for c in existing_cases):
         existing_cases.append(load_case)
 
-    return Model(
-        nodes=model.nodes,
-        restraints=model.restraints,
-        materials=model.materials,
-        sections=model.sections,
-        elements=model.elements,
-        patterns=model.patterns,
-        nodal_loads=model.nodal_loads,
-        element_loads=model.element_loads,
-        mass_source=model.mass_source,
-        cases=tuple(existing_cases),
-        reactions=model.reactions,
-    )
+    # `replace` conserva TODOS los campos del modelo. Antes se reconstruía
+    # con los 11 campos legacy y se perdían en silencio project, stories,
+    # frames, walls, slabs, panels, diaphragms, combinations, relationships...
+    return dataclasses.replace(model, cases=tuple(existing_cases))
 
 
 __all__ = [

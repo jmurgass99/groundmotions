@@ -85,6 +85,11 @@ def export_batch(records: list[SeismicRecord],
     return log
 
 
+def _fmt(value: float | None, spec: str) -> str:
+    """Formatea un metadato numérico; «—» si es desconocido (None)."""
+    return "—" if value is None else format(value, spec)
+
+
 def selection_report(records: list[SeismicRecord],
                      SFs: list[float],
                      filepath: str | Path,
@@ -105,10 +110,12 @@ def selection_report(records: list[SeismicRecord],
     lines.append("|---|------|-------|----|----------|------------|---------|----|---------------|")
     for i, (rec, SF) in enumerate(zip(records, SFs), 1):
         m = rec.metadata
+        # Mw, Rjb y vs30 valen None cuando no se conocen (un AT2 sin catálogo):
+        # antes `{m.Mw:.2f}` lanzaba TypeError con cualquier registro leído.
         lines.append(
-            f"| {i} | {m.name} | {m.event} | {m.Mw:.2f} | {m.Rjb:.1f} | "
-            f"{m.vs30:.0f} | {rec.PGA():.3f} | {SF:.3f} | "
-            f"{rec.PGA() * SF:.3f} |"
+            f"| {i} | {m.name} | {m.event} | {_fmt(m.Mw, '.2f')} | "
+            f"{_fmt(m.Rjb, '.1f')} | {_fmt(m.vs30, '.0f')} | "
+            f"{rec.PGA():.3f} | {SF:.3f} | {rec.PGA() * SF:.3f} |"
         )
     if validation:
         lines.append("\n## Normative validation\n")

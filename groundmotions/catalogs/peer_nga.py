@@ -89,7 +89,10 @@ def load_peer_at2(path: str | Path,
         event=entry.event,
         station=entry.station,
         Mw=entry.Mw,
-        Rjb=entry.Rrup_km,    # use Rrup as proxy for Rjb if not provided
+        # El catálogo solo trae Rrup; Rjb <= Rrup siempre, así que copiarlo
+        # sobrestima Rjb y puede excluir registros de campo cercano. Se deja
+        # desconocido (mismo criterio que RENADIC).
+        Rjb=None,
         Rrup=entry.Rrup_km,
         vs30=entry.Vs30_m_s,
         faulting=entry.faulting,

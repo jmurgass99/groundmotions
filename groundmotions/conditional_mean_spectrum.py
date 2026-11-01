@@ -1,9 +1,14 @@
 """
-Conditional Mean Spectrum (CMS) — Baker (2011).
+Conditional Mean Spectrum (CMS) — Baker (2011), versión simplificada.
 
-Genera un espectro objetivo más realista que el UHS al condicionar a un
-período estructural T*, usando una matriz de correlación entre Sa(T_i)
-y Sa(T*). Modelo Baker & Jayaram 2008 para ρ(T_i, T*).
+``correlation_baker_jayaram`` es el modelo de correlación de Baker &
+Jayaram (2008) para ρ(ln Sa(T_i), ln Sa(T*)).
+
+``cms_spectrum`` NO usa una ley de atenuación (GMPE): supone una mediana
+ln Sa(T) PLANA, igual en todos los periodos, ln Sa* − ε·σ, y una σ_lnSa
+única. El resultado, Sa*·exp(−ε·σ·(1 − ρ)), es la «campana» que la
+correlación dibuja alrededor de T*, no la forma espectral de un escenario.
+Para un CMS real hace falta la mediana y la σ del GMPE en cada periodo.
 """
 from __future__ import annotations
 

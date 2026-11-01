@@ -23,11 +23,15 @@ def cross_correlate(a: np.ndarray, b: np.ndarray, dt_s: float,
     """Devuelve correlación + lag de máximo solapamiento."""
     a = np.asarray(a, dtype=float)
     b = np.asarray(b, dtype=float)
+    # Se recorta ANTES de normalizar. Antes se normalizaba cada señal con su
+    # propia longitud y luego se recortaba: con longitudes distintas el
+    # «coeficiente» salía fuera de [-1, 1] (El Centro frente a sus primeros
+    # 25 s: +1,40).
+    n = min(len(a), len(b))
+    a, b = a[:n], b[:n]
     if normalize:
         a = (a - a.mean()) / max(a.std(), 1e-9)
         b = (b - b.mean()) / max(b.std(), 1e-9)
-    n = min(len(a), len(b))
-    a, b = a[:n], b[:n]
     corr = np.correlate(a, b, mode="full") / n
     lags = np.arange(-n + 1, n)
     idx = int(np.argmax(np.abs(corr)))

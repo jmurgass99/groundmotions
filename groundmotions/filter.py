@@ -58,6 +58,22 @@ def significant_duration_D595(record: SeismicRecord, g: float = _G) -> float:
 # ---------------------------------------------------------------------
 # Declarative filter
 # ---------------------------------------------------------------------
+def _is_known(name: str, value: float | None) -> bool:
+    """¿Se conoce el metadato? None = desconocido.
+
+    Mw <= 0 y vs30 <= 0 son físicamente imposibles y se tratan como
+    desconocidos. Para Rjb y Rrup, en cambio, 0 es un dato: la estación está
+    sobre la proyección de la rotura (Rjb) o sobre la rotura (Rrup), el caso
+    de campo cercano más severo. Antes un Rjb = 0 se tomaba por desconocido
+    y el registro pasaba cualquier filtro de distancia mínima.
+    """
+    if value is None:
+        return False
+    if name in ("Rjb", "Rrup"):
+        return value >= 0
+    return value > 0
+
+
 @dataclass
 class RecordFilter:
     """
@@ -98,7 +114,7 @@ class RecordFilter:
         faltan = []
         for nombre, valor in (("Mw", meta.Mw), ("Rjb", meta.Rjb),
                               ("Rrup", meta.Rrup), ("vs30", meta.vs30)):
-            if valor is None or valor <= 0:
+            if not _is_known(nombre, valor):
                 faltan.append(nombre)
         return tuple(faltan)
 
@@ -114,16 +130,16 @@ class RecordFilter:
 
         Lo desconocido no se filtra, pero se CUENTA: ver `unknown_criteria`.
         """
-        if meta.Mw is not None and meta.Mw > 0 and not (
+        if _is_known("Mw", meta.Mw) and not (
                 self.Mw_min <= meta.Mw <= self.Mw_max):
             return False
-        if meta.Rjb is not None and meta.Rjb > 0 and not (
+        if _is_known("Rjb", meta.Rjb) and not (
                 self.Rjb_min <= meta.Rjb <= self.Rjb_max):
             return False
-        if meta.Rrup is not None and meta.Rrup > 0 and not (
+        if _is_known("Rrup", meta.Rrup) and not (
                 self.Rrup_min <= meta.Rrup <= self.Rrup_max):
             return False
-        if meta.vs30 is not None and meta.vs30 > 0 and not (
+        if _is_known("vs30", meta.vs30) and not (
                 self.vs30_min <= meta.vs30 <= self.vs30_max):
             return False
         if self.PGA_max_g > 0 and not (

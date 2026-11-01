@@ -1,7 +1,15 @@
-"""Correccion de linea base - metodo Park & Otsuka (1995).
+"""Correccion de linea base por ajuste lineal de la cola de la velocidad.
 
-Elimina la deriva inducida por errores DC y de baja frecuencia en registros
-acelerometricos. Resta media + tramos polinomiales por seccion.
+Procedimiento (``park_otsuka``): resta la media de la aceleracion, integra
+la velocidad (trapecios), ajusta una recta a la velocidad en la cola del
+registro (desde ``t1_pct``·n) y resta su pendiente, constante, a la
+aceleracion. Reduce la deriva de la velocidad; la velocidad final queda en
+la ordenada en el origen de esa recta, no en cero, y el desplazamiento no se
+corrige aparte.
+
+La atribucion historica del nombre («Park & Otsuka», 1965 o 1995 segun el
+modulo) no se ha podido contrastar con una publicacion: se conserva el
+nombre de la funcion por compatibilidad, no como cita.
 """
 from __future__ import annotations
 
@@ -51,7 +59,11 @@ class BaselineCorrectionResult:
 
 
 def park_otsuka(acc: list[float], dt: float, t1_pct: float = 0.6) -> BaselineCorrectionResult:
-    """Park-Otsuka: corregir restando la segunda derivada del polinomio de deriva."""
+    """Resta a la aceleracion la pendiente de la recta ajustada a la cola de la velocidad.
+
+    ``acc`` y el resultado en las mismas unidades; ``t1_pct`` es la fraccion
+    del registro donde empieza la cola ajustada. Ver el docstring del modulo.
+    """
     n = len(acc)
     t = [i * dt for i in range(n)]
     acc0 = remove_mean(acc)

@@ -8,7 +8,8 @@ quedado fuera del veredicto por descuido. No: el README del propio paquete
 
 asi que excluirlo del agregado es DELIBERADO y correcto. EN 1998-1 §3.2.3.1 exige
 el minimo de registros y el 90 % de la media; el 50 % individual es una
-recomendacion, no un requisito.
+recomendacion, no un requisito. (1.3.0: §3.2.3.1.2(4) exige ADEMAS que la PGA
+media de los registros no sea menor que a_g·S; es el criterio cr4, obligatorio.)
 
 EL DEFECTO REAL es otro y mas fino: la clave se llama `all_criteria_ok` --"todos
 los criterios"-- cuando agrega solo los obligatorios, y NADA en el diccionario
@@ -81,8 +82,12 @@ def test_el_lote_de_prueba_discrimina_de_verdad() -> None:
 
 
 def test_la_salida_declara_que_es_obligatorio_y_que_recomendado() -> None:
+    """EN 1998-1 §3.2.3.1.2(4) tiene TRES condiciones obligatorias: minimo de
+    3 registros, PGA media >= a_g·S y 90 % de la media en [0,2T1; 2T1]. La
+    version 1.2 solo agregaba dos (faltaba la de la PGA, cr4)."""
     r = _valida(CR3_FALLA)
-    assert set(r["mandatory_criteria"]) == {"cr1_n_records_ok", "cr2_mean_90pct_ok"}
+    assert set(r["mandatory_criteria"]) == {
+        "cr1_n_records_ok", "cr2_mean_90pct_ok", "cr4_mean_pga_ok"}
     assert list(r["advisory_criteria"]) == ["cr3_individual_50pct_ok"]
 
 
@@ -90,7 +95,8 @@ def test_all_criteria_ok_declara_su_alcance() -> None:
     """La clave conserva su nombre --hay tests que la fijan-- pero deja de ser
     la unica fuente: el diccionario dice sobre que criterios se pronuncia."""
     r = _valida(CR3_FALLA)
-    assert r["all_criteria_ok"] == (r["cr1_n_records_ok"] and r["cr2_mean_90pct_ok"])
+    assert r["all_criteria_ok"] == (r["cr1_n_records_ok"] and r["cr2_mean_90pct_ok"]
+                                    and r["cr4_mean_pga_ok"])
     assert r["all_criteria_ok_scope"] == "mandatory_only"
 
 

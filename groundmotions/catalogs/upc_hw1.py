@@ -81,8 +81,11 @@ def load_hw1_record(index: int, path: str | Path | None = None) -> SeismicRecord
     Parameters
     ----------
     index : 0, 1 or 2 (matching ``HW1_RECORDS``).
-    path  : optional path to a real .dat/.at2 file; if missing, a
-            synthetic placeholder is generated with the catalog PGA.
+    path  : optional path to a real PEER .AT2 file. With ``path=None`` a
+            synthetic placeholder (modulated white noise) is generated with
+            the catalog PGA and flagged in ``metadata.database``. A path
+            that does not exist raises ``FileNotFoundError`` (before, it
+            silently returned the synthetic placeholder).
     """
     if not 0 <= index < len(HW1_RECORDS):
         raise IndexError(
@@ -90,7 +93,9 @@ def load_hw1_record(index: int, path: str | Path | None = None) -> SeismicRecord
         )
     entry = HW1_RECORDS[index]
 
-    if path is not None and Path(path).exists():
+    if path is not None:
+        if not Path(path).exists():
+            raise FileNotFoundError(f"HW1 record file not found: {path}")
         from ..parsers.at2 import parse_at2
         return parse_at2(path)
 
@@ -101,11 +106,11 @@ def load_hw1_record(index: int, path: str | Path | None = None) -> SeismicRecord
     rec.metadata.station = entry.station
     rec.metadata.Mw = entry.Mw
     rec.metadata.Rrup = entry.Rrup_km
-    rec.metadata.Rjb = entry.Rrup_km
+    rec.metadata.Rjb = None   # el catálogo solo trae Rrup (Rjb <= Rrup)
     rec.metadata.vs30 = entry.Vs30_m_s
     rec.metadata.faulting = entry.faulting
     rec.metadata.PGA_g = entry.PGA_g
-    rec.metadata.database = entry.database
+    rec.metadata.database = entry.database + " (synthetic placeholder)"
     return rec
 
 

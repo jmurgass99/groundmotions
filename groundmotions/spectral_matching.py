@@ -1,13 +1,17 @@
 """
-Spectral matching — escala un acelerograma para que su espectro de
-respuesta se aproxime a un espectro objetivo.
+Escalado uniforme hacia un espectro objetivo (``match_to_target``).
 
-Implementación simplificada por el método de escalado iterativo en
-frecuencia (Hancock et al. 2006, versión espectral pura sin
-wavelet ajustment).
+A pesar del nombre del módulo, NO es un ajuste espectral: multiplica el
+acelerograma entero por la mediana del cociente Sa_objetivo/Sa_registro
+en los periodos dados. No cambia la forma del espectro ni el contenido en
+frecuencia; tras la primera iteración la mediana vale 1 y las siguientes
+no mejoran nada, así que ``converged`` solo indica si la forma del registro
+ya cabía en la tolerancia. Sa por Newmark de aceleración media
+(β = 1/4) con el Δt del registro, en las unidades del acelerograma.
 
-Para production: usar `RspMatch09` o equivalente. Esta versión es
-suficiente para análisis preliminares y trabajo académico.
+Para un ajuste que cambia la forma del espectro (ganancia en el dominio de
+la frecuencia) usa :func:`groundmotions.matching.spectral_match`; para un
+ajuste por ondículas de producción, RspMatch o equivalente.
 """
 from __future__ import annotations
 
@@ -47,7 +51,7 @@ def _compute_Sa(ag: np.ndarray, dt: float, periods: np.ndarray,
             Sa[i] = np.max(np.abs(ag))
             continue
         omega = 2 * np.pi / T
-        # Newmark linear: usar formulación cerrada acelerada
+        # Newmark de aceleración media (γ = 1/2, β = 1/4), formulación total
         m, k = 1.0, omega ** 2
         c = 2 * zeta * omega * m
         gamma, beta = 0.5, 0.25
@@ -70,7 +74,7 @@ def _compute_Sa(ag: np.ndarray, dt: float, periods: np.ndarray,
 
 
 def match_to_target(inp: SpectralMatchInput) -> SpectralMatchResult:
-    """Escala iterativamente al espectro objetivo."""
+    """Escala uniformemente por la mediana de Sa_objetivo/Sa (ver docstring del módulo)."""
     ag = np.asarray(inp.accelerogram, dtype=float)
     scale = 1.0
     Sa = _compute_Sa(ag, inp.dt_s, inp.periods, inp.damping)

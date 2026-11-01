@@ -74,18 +74,30 @@ def write_flatfile(path: str | Path, rows: Iterable[dict]) -> Path:
     return path
 
 
+_SEISMO_FIELDS = ("Mw", "Rjb", "Rrup", "vs30")
+
+
 def _row_to_metadata(row: dict) -> RecordMetadata:
     def _f(k):
         try:
             return float(row.get(k) or 0.0)
         except ValueError:
             return 0.0
+
+    def _known(k):
+        # Celda vacía o ilegible = desconocido (None), no 0.0: Mw = 0 y
+        # vs30 = 0 son imposibles y Rjb/Rrup = 0 es «sobre la rotura».
+        try:
+            v = row.get(k)
+            return None if v in (None, "") else float(v)
+        except ValueError:
+            return None
     return RecordMetadata(
         name=row.get("name", "Unknown"),
-        event=row.get("event", "Unknown"),
-        station=row.get("station", "Unknown"),
-        Mw=_f("Mw"), Rjb=_f("Rjb"), Rrup=_f("Rrup"),
-        vs30=_f("vs30"), faulting=row.get("faulting", "unknown"),
+        event=row.get("event") or "Unknown",
+        station=row.get("station") or "Unknown",
+        Mw=_known("Mw"), Rjb=_known("Rjb"), Rrup=_known("Rrup"),
+        vs30=_known("vs30"), faulting=row.get("faulting") or "unknown",
         PGA_g=_f("PGA_g"), PGV_cms=_f("PGV_cms"),
         duration_D595=_f("duration_D595"),
         database=row.get("database", "unknown"),
@@ -188,13 +200,20 @@ class LocalDatabase:
     # ---- internals -----------------------------------------------------
     def _load_row(self, row: dict) -> SeismicRecord:
         path = self.root / row["filename"]
-        meta = _row_to_metadata(row) if row.get("Mw") else None
-        fmt  = row.get("format", self._infer_format(path) or "csv")
+        # Antes solo se usaba la fila si traía Mw: una fila con Rjb, vs30 y
+        # evento pero Mw vacío perdía TODO su metadato al cargar el registro.
+        has_meta = any(row.get(k) not in (None, "") for k in _SEISMO_FIELDS)
+        meta = _row_to_metadata(row) if has_meta else None
+        fmt  = row.get("format") or self._infer_format(path) or "csv"
         if fmt == "at2":
-            return parse_at2(path, metadata=meta)
-        if fmt == "esm":
-            return parse_esm(path, metadata=meta)
-        return parse_csv(path, metadata=meta)
+            rec = parse_at2(path, metadata=meta)
+        elif fmt == "esm":
+            rec = parse_esm(path, metadata=meta)
+        else:
+            rec = parse_csv(path, metadata=meta)
+        if meta is not None and not meta.PGA_g:
+            meta.PGA_g = rec.PGA()     # la PGA se mide, no se deja en 0
+        return rec
 
 
 # ---------------------------------------------------------------------

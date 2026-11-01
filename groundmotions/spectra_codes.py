@@ -1,11 +1,9 @@
 """
-Wrapper de espectros normativos para GroundMotions — usa la base
-compartida `_platform.codes.seismic_spectra`.
+Wrapper de espectros por norma para GroundMotions — usa la copia
+vendorizada `groundmotions._common.seismic_spectra` (ver allí qué rama
+reproduce la norma y cuál es una aproximación).
 """
 from __future__ import annotations
-
-import sys
-from pathlib import Path
 
 import numpy as np
 
@@ -15,7 +13,11 @@ def design_spectrum(code: str, ag_g: float,
                      soil_class: str = "B",
                      importance: float = 1.0,
                      R_or_q: float = 1.0) -> dict:
-    """Devuelve {'periods', 'Sa_m_per_s2', 'code'}."""
+    """Devuelve {'periods', 'Sa_m_per_s2', 'code'}.
+
+    Sa en m/s², ya dividido por ``R_or_q`` (con q > 1 en EU/SG es Se/q, no el
+    espectro de cálculo de EN 1998-1 §3.2.2.5). Solo Tipo 1 y η = 1.
+    """
     from ._common.seismic_spectra import SpectrumInput, multi_code_spectrum
 
     if periods is None:

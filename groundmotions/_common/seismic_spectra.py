@@ -1,11 +1,16 @@
 """
-Espectros sísmicos de diseño — 5 códigos.
+Espectros sísmicos — 5 ramas, con distinto grado de fidelidad a la norma.
 
-EU:  EN 1998-1 §3.2.2.2
-AU:  AS 1170.4 §6
-SG:  SS EN 1998-1 NA (idéntico EU con clases A-E suelo)
-US:  ASCE 7-22 §11.4
-CO:  NSR-10 §A.2.6
+EU:  EN 1998-1 §3.2.2.2, espectro elástico Tipo 1 (η = 1), dividido por q.
+     No es el espectro de cálculo de §3.2.2.5 (otra rama en 0–T_B y cota β·a_g).
+SG:  igual que EU (anejo nacional de Singapur sin contrastar).
+US:  forma de ASCE 7-22 §11.4 con S_S = 1,5·a_g y S_1 = 0,6·a_g inferidos,
+     F_a/F_v fijos por clase y sin rama T_L. Comparación de formas, no diseño.
+CO:  forma de NSR-10 §A.2.6 con A_v = A_a, F_a/F_v fijos por clase y
+     T_L = 4 s fijo (sin contrastar con las tablas A.2.4).
+AU:  AS 1170.4: NO acotado (salto en T = 0,1 s); no usar.
+
+Devuelve Sa en m/s². Una clase de suelo desconocida lanza ValueError.
 """
 from __future__ import annotations
 
@@ -28,6 +33,17 @@ class SpectrumInput:
     Mw: float = 7.5                # AU usa M_w en spectrum hazard
 
 
+def _soil(inp: SpectrumInput, table: dict) -> str:
+    """Clase de suelo validada. Antes una clase desconocida («Ce», «c», «S1»)
+    se sustituía en silencio por B (EU/SG) o por factores por defecto (US/CO)."""
+    if inp.soil_class not in table:
+        raise ValueError(
+            f"soil_class {inp.soil_class!r} no válida para {inp.code}: "
+            f"use una de {sorted(table)}"
+        )
+    return inp.soil_class
+
+
 def _eu_sg_spectrum(periods: np.ndarray, inp: SpectrumInput,
                       type1: bool = True) -> np.ndarray:
     """EN 1998-1 Type 1/2, Tabla 3.2/3.3."""
@@ -36,8 +52,7 @@ def _eu_sg_spectrum(periods: np.ndarray, inp: SpectrumInput,
         "C": (1.15, 0.20, 0.6, 2.0), "D": (1.35, 0.20, 0.8, 2.0),
         "E": (1.4, 0.15, 0.5, 2.0),
     }
-    p = params_t1.get(inp.soil_class, params_t1["B"])
-    S, TB, TC, TD = p
+    S, TB, TC, TD = params_t1[_soil(inp, params_t1)]
     ag = inp.ag_g * 9.80665 * inp.importance
     Sa = np.zeros_like(periods, dtype=float)
     for i, T in enumerate(periods):
@@ -59,8 +74,9 @@ def _us_spectrum(periods: np.ndarray, inp: SpectrumInput) -> np.ndarray:
     S1_g = 0.6 * inp.ag_g
     Fa_table = {"A": 0.8, "B": 1.0, "C": 1.2, "D": 1.4, "E": 1.7}
     Fv_table = {"A": 0.8, "B": 1.0, "C": 1.5, "D": 1.9, "E": 2.4}
-    Fa = Fa_table.get(inp.soil_class, 1.2)
-    Fv = Fv_table.get(inp.soil_class, 1.5)
+    soil = _soil(inp, Fa_table)
+    Fa = Fa_table[soil]
+    Fv = Fv_table[soil]
     SDS = (2/3) * Fa * Ss_g
     SD1 = (2/3) * Fv * S1_g
     Ts = SD1 / max(SDS, 1e-9)
@@ -104,8 +120,9 @@ def _co_spectrum(periods: np.ndarray, inp: SpectrumInput) -> np.ndarray:
     """NSR-10 §A.2.6 — espectro de diseño Sa = α·Aa·Fa·I"""
     Fa_table = {"A": 0.8, "B": 1.0, "C": 1.2, "D": 1.5, "E": 1.7}
     Fv_table = {"A": 0.8, "B": 1.0, "C": 1.5, "D": 2.0, "E": 2.5}
-    Fa = Fa_table.get(inp.soil_class, 1.2)
-    Fv = Fv_table.get(inp.soil_class, 1.5)
+    soil = _soil(inp, Fa_table)
+    Fa = Fa_table[soil]
+    Fv = Fv_table[soil]
     # ag ≈ Aa (NSR-10 zonificación)
     Aa = inp.ag_g
     Av = Aa  # simplificado

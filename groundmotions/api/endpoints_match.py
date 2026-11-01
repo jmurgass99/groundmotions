@@ -1,6 +1,14 @@
-"""Endpoint para spectral matching (mejora: SR-003 expone como REST)."""
-from __future__ import annotations
+"""Endpoint opcional ``POST /api/records/spectral-match``.
 
+NO está montado en ``create_app()``: hay que llamar a
+``register_spectral_match_endpoint(app)`` explícitamente. Usa
+``spectral_matching.match_to_target``, que es un escalado uniforme (un único
+factor), no un ajuste de la forma del espectro.
+
+Sin ``from __future__ import annotations``: con anotaciones diferidas FastAPI
+no podía resolver ``MatchPayload`` (clase local de la función), tomaba
+``payload`` por un parámetro de consulta y respondía siempre 422.
+"""
 import numpy as np
 
 

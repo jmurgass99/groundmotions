@@ -45,12 +45,17 @@ LAQUILA_2009 = CatalogEntry(
 def load_laquila(path: str | Path | None = None) -> SeismicRecord:
     """Load the L'Aquila AQK record.
 
-    If ``path`` points to an ESM .ascii file, it is parsed; otherwise
-    a deterministic *synthetic* placeholder is returned with the
-    correct PGA (0.33 g) and Mw=6.3 metadata so downstream code can
-    be exercised without distributing the copyrighted waveform.
+    If ``path`` points to an ESM .ascii file, it is parsed. With
+    ``path=None`` a deterministic *synthetic* placeholder (modulated white
+    noise, NOT the real waveform) is returned with the catalog PGA (0.33 g)
+    and Mw = 6.3, so downstream code can be exercised without distributing
+    the waveform; its ``database`` field says "synthetic placeholder".
+    A ``path`` that does not exist raises ``FileNotFoundError`` (before, a
+    mistyped path silently returned the synthetic placeholder).
     """
-    if path is not None and Path(path).exists():
+    if path is not None:
+        if not Path(path).exists():
+            raise FileNotFoundError(f"L'Aquila ESM file not found: {path}")
         rec = parse_esm(path)
         # Overwrite/augment metadata with the catalog values
         m = rec.metadata
@@ -58,7 +63,7 @@ def load_laquila(path: str | Path | None = None) -> SeismicRecord:
         m.station = LAQUILA_2009.station
         m.Mw = LAQUILA_2009.Mw
         m.Rrup = LAQUILA_2009.Rrup_km
-        m.Rjb = LAQUILA_2009.Rrup_km
+        m.Rjb = None   # el catálogo solo trae Rrup (Rjb <= Rrup)
         m.vs30 = LAQUILA_2009.Vs30_m_s
         m.faulting = LAQUILA_2009.faulting
         m.database = LAQUILA_2009.database
@@ -80,7 +85,7 @@ def load_laquila(path: str | Path | None = None) -> SeismicRecord:
         event=LAQUILA_2009.event,
         station=LAQUILA_2009.station,
         Mw=LAQUILA_2009.Mw,
-        Rjb=LAQUILA_2009.Rrup_km,
+        Rjb=None,   # el catálogo solo trae Rrup (Rjb <= Rrup)
         Rrup=LAQUILA_2009.Rrup_km,
         vs30=LAQUILA_2009.Vs30_m_s,
         faulting=LAQUILA_2009.faulting,

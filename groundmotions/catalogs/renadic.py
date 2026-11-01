@@ -77,6 +77,16 @@ RENADIC_RECORDS: list[CatalogEntry] = [
 ]
 
 
+def _check_component(component: int, n_cols: int, path: Path) -> None:
+    """Antes, una componente inexistente se sustituía en silencio por la 0:
+    pedir la vertical (2) de un fichero de dos columnas devolvía la NS."""
+    if not 0 <= component < n_cols:
+        raise ValueError(
+            f"{path}: component={component} no existe; el fichero tiene "
+            f"{n_cols} columna(s) de aceleracion (0..{n_cols - 1})."
+        )
+
+
 def load_renadic_dat(path: str | Path,
                      entry: CatalogEntry | None = None,
                      has_time: bool = True,
@@ -126,12 +136,10 @@ def load_renadic_dat(path: str | Path,
             raise ValueError("Expected at least 2 columns when has_time=True")
         t = arr[:, 0]
         accel_cols = arr[:, 1:]
-        if component >= accel_cols.shape[1]:
-            component = 0
+        _check_component(component, accel_cols.shape[1], p)
         a = accel_cols[:, component]
     else:
-        if component >= arr.shape[1]:
-            component = 0
+        _check_component(component, arr.shape[1], p)
         a = arr[:, component]
         # El paso de muestreo NO se inventa. Antes: `dt = dt_hint or 0.005`.
         # Medido sobre un registro de dt real 0.01 leido como 0.005: el pico

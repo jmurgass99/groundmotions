@@ -4,7 +4,11 @@ parsers/csv_parser.py — Generic CSV / ASCII columnar accelerogram parser.
 Auto-detects:
   * Delimiter (`,`, `;`, whitespace, `\t`)
   * Number of header rows
-  * Unit of acceleration column (g | m/s² | cm/s² | gal | mg)
+
+The unit of the acceleration column is NOT detected: it is the ``unit``
+argument (``g`` by default; ``mg``, ``m/s2``, ``m/s²``, ``cm/s2``,
+``cm/s²``, ``gal``). An unknown unit raises ``ValueError`` instead of
+being read as g.
 
 The file must contain (at minimum) a time column and an acceleration
 column. Optionally a single column is also supported, in which case a
@@ -27,6 +31,8 @@ _UNIT_TO_G = {
     "cm/s2":  1.0 / (_G * 100.0),
     "cm/s^2": 1.0 / (_G * 100.0),
     "gal":    1.0 / (_G * 100.0),  # 1 gal = 1 cm/s²
+    "cm/s/s": 1.0 / (_G * 100.0),
+    "m/s/s":  1.0 / _G,
 }
 
 
@@ -57,11 +63,16 @@ def _detect_header_rows(lines: list[str], delim: str | None) -> int:
 
 def _normalize_unit(unit: str) -> float:
     """Return multiplicative factor to convert to g."""
-    u = unit.strip().lower().replace(" ", "")
+    u = unit.strip().lower().replace(" ", "").replace("²", "2")
     if u in _UNIT_TO_G:
         return _UNIT_TO_G[u]
-    # Default: assume g
-    return 1.0
+    # Antes: cualquier unidad no reconocida se leía como g. «m/s²» (con el
+    # superíndice que usa este mismo docstring) multiplicaba la aceleración
+    # por 9,81 sin aviso. Una unidad desconocida es un dato que falta.
+    raise ValueError(
+        f"Unidad de aceleración no reconocida: {unit!r}. "
+        f"Admitidas: {sorted(_UNIT_TO_G)} (también con '²')."
+    )
 
 
 def parse_csv(filepath: str | Path,

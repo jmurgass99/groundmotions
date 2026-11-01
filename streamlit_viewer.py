@@ -28,7 +28,7 @@ except ImportError as exc:  # pragma: no cover
 
 def parse_record(content: str) -> Tuple[np.ndarray, np.ndarray, float]:
     """Devuelve (t, a, dt). Soporta:
-      * Una columna (aceleración, dt asumido o desde primera línea con 'dt =').
+      * Una columna (aceleración; dt obligatorio en una línea de cabecera '# dt = ...').
       * Dos columnas (t, a).
     """
     lines = [ln.strip() for ln in content.splitlines() if ln.strip()]
@@ -54,7 +54,12 @@ def parse_record(content: str) -> Tuple[np.ndarray, np.ndarray, float]:
     if arr.ndim == 1 or arr.shape[1] == 1:
         a = arr.ravel()
         if dt is None:
-            dt = 0.01
+            # Antes se suponía dt = 0,01 s: un dt inventado desplaza el
+            # espectro entero. Una columna sin dt no se puede interpretar.
+            raise ValueError(
+                "Fichero de una columna sin paso de tiempo: añade una línea "
+                "de cabecera '# dt = 0.005' (en segundos)."
+            )
         t = np.arange(len(a)) * dt
     else:
         t = arr[:, 0]
@@ -66,40 +71,35 @@ def parse_record(content: str) -> Tuple[np.ndarray, np.ndarray, float]:
 def response_spectrum(
     a: np.ndarray, dt: float, periods: np.ndarray, zeta: float = 0.05
 ) -> np.ndarray:
-    """Espectro de pseudo-aceleración por integración paso a paso (Newmark-β lineal)."""
+    """Espectro de pseudo-aceleración ω²·S_d [mismas unidades que ``a``].
+
+    Delega en ``groundmotions.services.spectrum.build_response_spectrum``
+    (Newmark de aceleración media, β = 1/4). La versión anterior tenía un
+    integrador propio erróneo («aproximación rápida») que devolvía Sa ≈ 0:
+    El Centro, T = 0,1 s: 0,002 m/s² frente a 4,985 m/s².
+    """
+    from groundmotions.services.spectrum import (
+        ResponseSpectrumInput, build_response_spectrum,
+    )
+
+    periods = np.asarray(periods, dtype=float)
     sa = np.zeros_like(periods)
-    for k, T in enumerate(periods):
-        if T <= 0:
-            sa[k] = float(np.max(np.abs(a)))
-            continue
-        wn = 2 * np.pi / T
-        c = 2 * zeta * wn
-        u = 0.0
-        v = 0.0
-        umax = 0.0
-        beta = 1 / 4
-        gamma = 1 / 2
-        m = 1.0
-        k_ = wn * wn * m
-        a_prev = -a[0]  # ag negativo, masa unit
-        for i in range(1, len(a)):
-            p = -a[i]  # forzante (m * -ag)
-            # Coeficientes Newmark
-            k_eff = k_ + (gamma / (beta * dt)) * c + (1 / (beta * dt * dt)) * m
-            dp = (p - p) + (
-                m * (u / (beta * dt * dt) + v / (beta * dt) + 0.5 / beta * a_prev)
-                + c * (gamma / (beta * dt) * u + (gamma / beta - 1) * v + dt * (gamma / (2 * beta) - 1) * a_prev)
-            )
-            # Resolución simplificada incremental
-            du = (p - c * v - k_ * u) / k_eff * dt * dt  # aproximación rápida
-            u_new = u + du
-            v = (u_new - u) / dt
-            a_prev = (p - c * v - k_ * u_new) / m
-            u = u_new
-            if abs(u) > umax:
-                umax = abs(u)
-        sa[k] = umax * wn * wn
+    pos = periods > 0
+    sa[~pos] = float(np.max(np.abs(a)))
+    if pos.any():
+        res = build_response_spectrum(ResponseSpectrumInput(
+            record_accel=tuple(float(x) for x in a), dt=float(dt),
+            T_range=tuple(float(t) for t in periods[pos]),
+            damping_ratio=zeta,
+        ))
+        sa[pos] = np.asarray(res.PSa)
     return sa
+
+
+def _trapezoid(y: np.ndarray, x: np.ndarray) -> float:
+    """``np.trapezoid`` (NumPy ≥ 2.0) o ``np.trapz`` (NumPy < 2.0)."""
+    fn = getattr(np, "trapezoid", None) or getattr(np, "trapz")
+    return float(fn(y, x))
 
 
 def ec8_target_spectrum(periods: np.ndarray, ag: float = 0.25, soil: str = "C") -> np.ndarray:
@@ -174,7 +174,7 @@ def main() -> None:
     if match:
         target = ec8_target_spectrum(periods, ag=ag, soil=soil)
         # Escala constante simple para "match" (relación de áreas)
-        scale = float(np.trapz(target, periods) / max(np.trapz(sa, periods), 1e-9))
+        scale = _trapezoid(target, periods) / max(_trapezoid(sa, periods), 1e-9)
         ax2.plot(periods, sa * scale, "--", color="tab:orange", label=f"Sa escalado ×{scale:.2f}")
         ax2.plot(periods, target, color="tab:red", label=f"EC8 suelo {soil}")
         st.success(f"Factor de escala aplicado: {scale:.3f}")
