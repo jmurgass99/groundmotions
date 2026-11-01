@@ -58,8 +58,9 @@ def baseline_correction(signal: np.ndarray, dt_s: float,
 #: Coeficientes de amplificación de Newmark y Hall (1982): α = c + d·ln(ξ[%]).
 #: Columnas (c, d) para la mediana (50 %) y la mediana más una desviación
 #: típica (84,1 %). Con ξ = 5 % la mediana da α_A = 2,12, α_V = 1,65 y
-#: α_D = 1,39. Fuente: Newmark y Hall (1982), reproducido en Chopra,
-#: *Dynamics of Structures*, §6.9 (espectro elástico de diseño).
+#: α_D = 1,39. Fuente: Newmark y Hall (1982); coeficientes contrastados con una
+#: reproducción docente en línea («Elastic design spectrum», brainkart.com).
+#: El localizador en Chopra, *Dynamics of Structures* (§6.9), no se ha contrastado.
 _NH_COEFFS = {
     50.0: {"A": (3.21, -0.68), "V": (2.31, -0.41), "D": (1.82, -0.27)},
     84.1: {"A": (4.38, -1.04), "V": (3.38, -0.67), "D": (2.73, -0.45)},
@@ -93,7 +94,7 @@ def newmark_hall_spectrum(periods: np.ndarray,
                             percentile: float = 50.0) -> np.ndarray:
     """Espectro elástico de pseudo-aceleración de Newmark-Hall (1982) [m/s²].
 
-    Construcción (Chopra §6.9):
+    Construcción de Newmark y Hall (1982):
 
     * T ≤ 1/33 s: Sa = PGA; entre 1/33 y 1/8 s, recta en escala log-log
       hasta α_A·PGA.

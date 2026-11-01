@@ -6,8 +6,8 @@ Motores del paquete:
   * `services.build_response_spectrum` — Newmark de aceleración media (β = 1/4) con el Δt del registro;
     devuelve PSa = ω²·S_d y la aceleración total máxima en m/s².
 Referencia escrita en este script: la recurrencia exacta de Nigam y Jennings para excitación lineal entre
-muestras (Chopra, *Dynamics of Structures*, §5.2, coeficientes A, B, C, D, A', B', C', D') en una malla de
-T/50. Con Δt = 0,02 s el β = 1/6 sin subpasos diverge para T < 0,036 s; el espectro debe tender a la PGA
+muestras (coeficientes A, B, C, D, A', B', C', D'; Chopra, *Dynamics of Structures*, §5.2, localizador sin
+contrastar) en una malla de T/50. Con Δt = 0,02 s el β = 1/6 sin subpasos diverge para T < 0,036 s; el espectro debe tender a la PGA
 (0,349 g, ficha W00010) cuando T → 0. La ficha W00021 da S_d(T = 0,444 s, ξ = 5 %) = 3,79 cm.
 
 Ejecutar:  python examples/spectra_el_centro_response_spectrum_linear_acceleration_substeps_vs_exact_piecewise_linear_and_w00021_379cm.py
@@ -25,7 +25,7 @@ G = 9.81
 
 
 def exacto_umax(ag: np.ndarray, dt: float, T: float, xi: float) -> float:
-    """|u|máx exacto para a_g lineal a trozos (Chopra §5.2), malla h ≤ T/50, masa unidad, a_g en m/s²."""
+    """|u|máx exacto para a_g lineal a trozos (Nigam y Jennings), malla h ≤ T/50, masa unidad, a_g en m/s²."""
     n = max(1, math.ceil(dt / (T / 50)))
     h = dt / n
     t = np.arange(ag.size) * dt

@@ -5,7 +5,7 @@ para aceleración, velocidad y desplazamiento; 84,1 %: 4,38/3,38/2,73 y −1,04/
 α_A = 2,12, α_V = 1,65, α_D = 1,39. El espectro es PGA hasta 1/33 s, rampa log-log hasta 1/8 s y, de 1/8 s
 a 10 s, el mínimo de α_A·PGA, ω·α_V·PGV y ω²·α_D·PGD; las esquinas T_c = 2π·α_V·PGV/(α_A·PGA) y
 T_d = 2π·α_D·PGD/(α_V·PGV) salen de las intersecciones (hasta la 1.2 estaban fijas en 0,5 y 4 s y el
-espectro saltaba). Movimiento del ejemplo de Chopra (§6.9): PGA = 1 g, PGV = 48 in/s = 121,92 cm/s,
+espectro saltaba). Movimiento de referencia de los textos que reproducen el método: PGA = 1 g, PGV = 48 in/s = 121,92 cm/s,
 PGD = 36 in = 91,44 cm (cocientes v/a = 48 in/s/g y a·d/v² = 6).
 
 Ejecutar:  python examples/spectra_newmark_hall_elastic_spectrum_from_pga_pgv_pgd_corner_periods_damping_and_84th_percentile.py

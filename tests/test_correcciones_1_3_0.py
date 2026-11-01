@@ -31,7 +31,8 @@ def _el_centro() -> SeismicRecord:
 def _exact_piecewise_linear_umax(ag_g: np.ndarray, dt: float, T: float,
                                  xi: float, n_fine: int) -> float:
     """|u|max por la recurrencia EXACTA para excitación lineal a trozos
-    (Chopra, *Dynamics of Structures*, §5.2, coeficientes A..D'), sobre una
+    (Nigam y Jennings; Chopra, *Dynamics of Structures*, §5.2, localizador sin
+    contrastar; coeficientes A..D'), sobre una
     malla h = dt/n_fine con a_g interpolada linealmente. Es un método
     distinto del Newmark β = 1/6 que se prueba; sin error de integración,
     solo el de muestrear el máximo cada h."""
@@ -96,7 +97,7 @@ def test_periodo_casi_nulo_tiende_a_la_pga() -> None:
 
 def test_sd_de_la_ficha_w00021_con_el_dt_nativo() -> None:
     """W00021: S_d(0,444 s, 5 %) = 3,79 cm con Δt interpolado a T/50. La
-    1.2 daba 3,92 cm con el Δt nativo; ahora el subpaso es la misma regla."""
+    1.2 daba 3,85 cm con el Δt nativo; ahora el subpaso es la misma regla."""
     rec = _el_centro()
     sd_cm = ResponseSpectrum(rec, np.array([0.444])).Sd[0] * 100
     assert sd_cm == pytest.approx(3.79, rel=0.01)
@@ -142,7 +143,7 @@ def test_csv_unidad_desconocida_lanza_y_m_s2_con_superindice(tmp_path) -> None:
 def test_newmark_hall_factores_esquinas_y_amortiguamiento() -> None:
     """Newmark y Hall (1982), mediana: α = c + d·ln(ξ%).
     ξ = 5 %: α_A = 3,21 − 0,68·ln 5 = 2,1156; α_V = 2,31 − 0,41·ln 5 = 1,6501;
-    α_D = 1,82 − 0,27·ln 5 = 1,3855. Ejemplo de Chopra (PGA 1 g, PGV 121,92
+    α_D = 1,82 − 0,27·ln 5 = 1,3855. Movimiento de referencia (PGA 1 g, PGV 121,92
     cm/s, PGD 91,44 cm): T_c = 2π·1,6501·1,2192/(2,1156·9,80665) = 0,6098 s,
     T_d = 2π·1,3855·0,9144/(1,6501·1,2192) = 3,957 s. Antes las esquinas
     estaban fijas en 0,5 y 4 s y `damping` no se usaba."""
