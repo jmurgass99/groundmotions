@@ -1,4 +1,4 @@
-GET /api/records/info → groundmotions 1.3.0 (OpenAPI: 1.3.0); rutas ['/api/records/info', '/api/records/spectrum', '/api/records/scale', '/api/records/select']
+GET /api/records/info → groundmotions 1.3.1 (OpenAPI: 1.3.1); rutas ['/api/records/info', '/api/records/spectrum', '/api/records/scale', '/api/records/select']
 POST /spectrum (El Centro 0–20 s) → 200: PGA 0.3487 g, Sa máx 0.853 g en T = 0.60 s; máx |API − ResponseSpectrum| = 0.0e+00 g
 POST /scale (uniform) → 200: SF = 1.0828, recortado 1.0828, en límites True
 POST /scale (peak) → 200: SF = 1.0323, recortado 1.0323, en límites True
