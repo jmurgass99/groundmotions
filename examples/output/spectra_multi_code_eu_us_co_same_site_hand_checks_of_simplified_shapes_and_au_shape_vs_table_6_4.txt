@@ -23,7 +23,8 @@ Comprobación a mano:
 
 Con q = 3.0 el paquete divide el elástico: Se/q = 0.0958 g en T = 0 y 0.0180 g en T = 4 s. El espectro de cálculo de EN 1998-1 §3.2.2.5 tiene otra rama en 0–T_B y una cota inferior β·a_g (β = 0,2 recomendado) = 0.050 g, mayor que lo que da el paquete en 4 s.
 
-AU (AS 1170.4, no usar): Sa(0,0999 s) = 1.07 g, Sa(0,1 s) = 8.94 g, Sa(1 s) = 0.89 g — salto ×8.3 en T = 0,1 s.
+AU (AS 1170.4): Sa(0,0999 s) = 1.07 g, Sa(0,1 s) = 1.07 g, Sa(1 s) = 0.89 g — continua en T = 0,1 s.
+  C_h del paquete para Ce: 1.04 en T = 0 y 4.29 en 0,1 s; rama corta de la Tabla 6.4 (fuente secundaria): 1.30 y 3.68 → +17 % en la meseta. No usar para proyecto.
 design_spectrum('EU', soil_class='Ce'): ValueError «soil_class 'Ce' no válida para EU: use una de ['A', 'B', 'C', 'D', 'E']»
 design_spectrum('US', soil_class='F'): ValueError «soil_class 'F' no válida para US: use una de ['A', 'B', 'C', 'D', 'E']»
 design_spectrum('CO', soil_class='S1'): ValueError «soil_class 'S1' no válida para CO: use una de ['A', 'B', 'C', 'D', 'E']»

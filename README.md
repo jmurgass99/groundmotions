@@ -20,7 +20,7 @@ Antes de un análisis dinámico no lineal hay un trabajo previo que se suele hac
 
 **No lo uses para**
 
-- obtener el espectro de proyecto de un emplazamiento fuera de EN 1998-1: las ramas US y CO de `design_spectrum` infieren o fijan coeficientes (S_S = 1,5·a_g, F_a/F_v fijos, A_v = A_a, T_L fijo) y la AU (AS 1170.4) no está acotada;
+- obtener el espectro de proyecto de un emplazamiento fuera de EN 1998-1: las ramas US y CO de `design_spectrum` infieren o fijan coeficientes (S_S = 1,5·a_g, F_a/F_v fijos, A_v = A_a, T_L fijo) y la AU (AS 1170.4) es continua pero no sigue la Tabla 6.4;
 - certificar un lote según ASCE 7: `ASCE7Validator` trabaja con una componente por registro y exige el 100 % del objetivo; la norma usa la media de RotD100 de pares al 90 %;
 - un CMS de verdad: `cms_spectrum` supone una mediana plana y no usa ninguna ley de atenuación;
 - descargar registros: `PEERDatabase`, `ESMDatabase` y `CESMDDatabase` no descargan nada; los catálogos solo traen metadatos transcritos, sin contrastar con los flat-files;
@@ -32,7 +32,7 @@ Antes de un análisis dinámico no lineal hay un trabajo previo que se suele hac
 pip install git+https://github.com/jmurgass99/groundmotions.git
 ```
 
-Extras: `api` (FastAPI, uvicorn, httpx), `ui` (visor Streamlit, matplotlib, pandas), `xlsx` (openpyxl), `test` (pytest, hypothesis, openpyxl). Para desarrollo: `git clone`, `pip install -e ".[test,api,ui]"`, `pytest -q` (29 ficheros de tests; `tests/test_examples.py` ejecuta los 30 ejemplos como subprocesos). En Windows, si la consola no es UTF-8, ejecuta los ejemplos con `python -X utf8 examples/<nombre>.py`.
+Extras: `api` (FastAPI, uvicorn, httpx), `ui` (visor Streamlit, matplotlib, pandas), `xlsx` (openpyxl), `test` (pytest, hypothesis, openpyxl). Para desarrollo: `git clone`, `pip install -e ".[test,api,ui]"`, `pytest -q` (31 ficheros de tests; `tests/test_examples.py` ejecuta los 30 ejemplos como subprocesos). En Windows, si la consola no es UTF-8, ejecuta los ejemplos con `python -X utf8 examples/<nombre>.py`.
 
 ## Capacidades
 
@@ -456,9 +456,9 @@ Tipo 1 frente a Tipo 2 en terreno C con la misma a_g = 0.3 g (en la norma cada t
 
 </details>
 
-#### Mismo emplazamiento con EU, US y CO: formas simplificadas comprobadas a mano y la rama AU sin acotar
+#### Mismo emplazamiento con EU, US y CO: formas simplificadas comprobadas a mano y la rama AU frente a la Tabla 6.4
 
-<details><summary>Salida real de <code>python examples/spectra_multi_code_eu_us_co_same_site_hand_checks_of_simplified_shapes_and_unbounded_au_branch.py</code></summary>
+<details><summary>Salida real de <code>python examples/spectra_multi_code_eu_us_co_same_site_hand_checks_of_simplified_shapes_and_au_shape_vs_table_6_4.py</code></summary>
 
 ```text
 Códigos admitidos: ['EU', 'AU', 'SG', 'US', 'CO']; a_g = 0.25 g, suelo C, I = 1, R = q = 1. Sa en g.
@@ -486,7 +486,8 @@ Comprobación a mano:
 
 Con q = 3.0 el paquete divide el elástico: Se/q = 0.0958 g en T = 0 y 0.0180 g en T = 4 s. El espectro de cálculo de EN 1998-1 §3.2.2.5 tiene otra rama en 0–T_B y una cota inferior β·a_g (β = 0,2 recomendado) = 0.050 g, mayor que lo que da el paquete en 4 s.
 
-AU (AS 1170.4, no usar): Sa(0,0999 s) = 1.07 g, Sa(0,1 s) = 8.94 g, Sa(1 s) = 0.89 g — salto ×8.3 en T = 0,1 s.
+AU (AS 1170.4): Sa(0,0999 s) = 1.07 g, Sa(0,1 s) = 1.07 g, Sa(1 s) = 0.89 g — continua en T = 0,1 s.
+  C_h del paquete para Ce: 1.04 en T = 0 y 4.29 en 0,1 s; rama corta de la Tabla 6.4 (fuente secundaria): 1.30 y 3.68 → +17 % en la meseta. No usar para proyecto.
 design_spectrum('EU', soil_class='Ce'): ValueError «soil_class 'Ce' no válida para EU: use una de ['A', 'B', 'C', 'D', 'E']»
 design_spectrum('US', soil_class='F'): ValueError «soil_class 'F' no válida para US: use una de ['A', 'B', 'C', 'D', 'E']»
 design_spectrum('CO', soil_class='S1'): ValueError «soil_class 'S1' no válida para CO: use una de ['A', 'B', 'C', 'D', 'E']»
@@ -889,7 +890,7 @@ Rechazos:
 - Tres motores de espectro con convenios distintos: `ResponseSpectrum` (β = 1/6 con subpasos hasta T/50, Sa = ω²·S_d en g), `services.build_response_spectrum` (β = 1/4 con el Δt del registro; Sa total y PSa en m/s²; con Δt = 0,02 s se desvía hasta un 18 % en T = 0,05 s) y los Newmark β = 1/4 de `matching` y `spectral_matching` (Δt del registro). `matching.spectral_match` juzga la convergencia con ese último: en el ejemplo da «convergido» con un error real del 19,5 % en T = 0,15 s.
 - `spectral_matching.match_to_target` es un único factor uniforme (la mediana de los cocientes), no un ajuste; `matching.spectral_match` modifica el espectro con una ganancia en frecuencia y conserva la fase, sin ondículas. El endpoint `/api/records/spectral-match` no se monta en `create_app()`.
 - `ASCE7Validator` es un filtro previo (componente única, 100 % del objetivo, [0,2T1; 2T1]); la norma (ASCE 7-16/7-22 cap. 16, contrastado solo con fuentes secundarias) usa la media de RotD100 de 11 pares al 90 % en su propio rango de periodos.
-- `design_spectrum`: la rama EU/SG es el elástico Tipo 1 con η = 1 dividido por q (no el espectro de cálculo de §3.2.2.5, que tiene otra rama corta y la cota β·a_g); la US infiere S_S = 1,5·a_g y S_1 = 0,6·a_g, con F_a/F_v fijos por clase y sin T_L; la CO usa A_v = A_a, F_a/F_v fijos y T_L = 4 s; la AU (AS 1170.4) salta ×8 en T = 0,1 s y no se usa. El anejo nacional de Singapur no está contrastado.
+- `design_spectrum`: la rama EU/SG es el elástico Tipo 1 con η = 1 dividido por q (no el espectro de cálculo de §3.2.2.5, que tiene otra rama corta y la cota β·a_g); la US infiere S_S = 1,5·a_g y S_1 = 0,6·a_g, con F_a/F_v fijos por clase y sin T_L; la CO usa A_v = A_a, F_a/F_v fijos y T_L = 4 s; la AU (AS 1170.4) es continua desde la 1.3, pero su forma (rampa hasta 3,3·C_h y rama 2,75·C_h/T) no es la de la Tabla 6.4: para la clase Ce da una meseta un 17 % mayor que la que recoge la ayuda de RAM Structural System (fuente secundaria), así que no se usa. El anejo nacional de Singapur no está contrastado.
 - `cms_spectrum` supone mediana ln Sa plana y σ única: fuera de T* el resultado no es un espectro de escenario y en periodos largos supera al espectro EC8.
 - `EC8Validator` acota el rango a [máx(0,2T1; 0,05); mín(2T1; 4)] s y lo publica en `T_range`; si a_g·S no se pasa, lo extrae del objetivo (Se(0) o extrapolación lineal de los dos primeros puntos). El criterio del 50 % individual es una recomendación sin respaldo en EC8. `EC8Validator` publica los cocientes redondeados a 4 decimales.
 - Corrección de línea base: `park_otsuka` y `baseline_correction` reducen la deriva de la velocidad pero no la anulan ni corrigen el desplazamiento; la atribución «Park-Otsuka» no se ha podido contrastar.

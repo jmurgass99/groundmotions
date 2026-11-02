@@ -7,11 +7,14 @@
     fijos por clase (C: 1,2 y 1,5) y sin rama T_L: S_DS = ⅔·F_a·S_S, S_D1 = ⅔·F_v·S_1, T_s = S_D1/S_DS.
   * CO: forma de NSR-10 §A.2.6 con A_v = A_a = a_g, F_a/F_v fijos (C: 1,2 y 1,5), meseta 2,5·A_a·F_a·I,
     rama 1,2·A_v·F_v·I/T y T_L = 4 s fijo (no contrastado con las tablas de la norma).
-  * AU: AS 1170.4 sin acotar; se muestra solo para enseñar por qué no se usa.
+  * AU: AS 1170.4 desde la 1.3: continua y acotada (rampa hasta 3,3·C_h en 0,1 s y rama 2,75·C_h/T),
+    pero no es la forma de la Tabla 6.4. El caso la compara con la rama corta de la tabla para la clase
+    Ce, C_h(T) = 1,3 + 23,8·T en 0 < T ≤ 0,1 s (3,68 en 0,1 s), tomada de la ayuda de RAM Structural
+    System (fuente secundaria: la tabla no se ha contrastado en la norma).
 Sirve para comparar formas, no para obtener la aceleración de diseño de un sitio. Una clase de suelo
 desconocida lanza `ValueError` (hasta la 1.2 se cambiaba por B o por factores por defecto).
 
-Ejecutar:  python examples/spectra_multi_code_eu_us_co_same_site_hand_checks_of_simplified_shapes_and_unbounded_au_branch.py
+Ejecutar:  python examples/spectra_multi_code_eu_us_co_same_site_hand_checks_of_simplified_shapes_and_au_shape_vs_table_6_4.py
 """
 import numpy as np
 
@@ -56,8 +59,12 @@ def main() -> None:
 
     Tau = np.array([0.0999, 0.1, 1.0])
     au = np.asarray(design_spectrum("AU", ag, Tau, "Ce")["Sa_m_per_s2"]) / G
-    print(f"\nAU (AS 1170.4, no usar): Sa(0,0999 s) = {au[0]:.2f} g, Sa(0,1 s) = {au[1]:.2f} g, Sa(1 s) = {au[2]:.2f} g "
-          f"— salto ×{au[1] / au[0]:.1f} en T = 0,1 s.")
+    print(f"\nAU (AS 1170.4): Sa(0,0999 s) = {au[0]:.2f} g, Sa(0,1 s) = {au[1]:.2f} g, Sa(1 s) = {au[2]:.2f} g "
+          f"— {'continua' if abs(au[1] / au[0] - 1) < 0.01 else f'salto ×{au[1] / au[0]:.1f}'} en T = 0,1 s.")
+    ch = np.asarray(design_spectrum("AU", 1.0, np.array([0.0, 0.1]), "Ce")["Sa_m_per_s2"]) / G   # a_g = 1, I = 1, R = 1 → C_h
+    ref = (1.3, 1.3 + 23.8 * 0.1)
+    print(f"  C_h del paquete para Ce: {ch[0]:.2f} en T = 0 y {ch[1]:.2f} en 0,1 s; rama corta de la Tabla 6.4 "
+          f"(fuente secundaria): {ref[0]:.2f} y {ref[1]:.2f} → {(ch[1] / ref[1] - 1) * 100:+.0f} % en la meseta. No usar para proyecto.")
     for c, s in (("EU", "Ce"), ("US", "F"), ("CO", "S1")):
         try:
             design_spectrum(c, ag, T, s)
