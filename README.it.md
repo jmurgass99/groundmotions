@@ -44,7 +44,7 @@ Extra: `api` (FastAPI, uvicorn, httpx), `ui` (visualizzatore Streamlit, matplotl
 | Elaborazione e intensità: Arias, Husid, D5-95 e D5-75, CAV, a_rms e PGV; correzione della linea di base; filtro Butterworth a fase nulla; correlazione incrociata e rilevamento dei duplicati; impulso di velocità di Mavroeidis e Papageorgiou | `intensity_measures`, `filter`, `baseline_correction`, `signal_processing`, `cross_correlation`, `analysis`, `near_fault_pulses` | Arias (1970); Trifunac e Brady (1975); Mavroeidis e Papageorgiou (2003); scheda W00034 | [6 casi](#2-elaborazione-del-segnale-e-intensità) |
 | Spettri: spettro di risposta elastico (β = 1/6 con sottopassi e β = 1/4) rispetto alla soluzione esatta e ai fogli dell'HW1; elastico EN 1998-1 Tipi 1 e 2 con η; forme multinorma; Newmark-Hall con spigoli per intersezione; correlazione di Baker e Jayaram | `spectra`, `services.spectrum`, `spectra_ec8`, `spectra_codes`, `signal_processing`, `conditional_mean_spectrum` | EN 1998-1 §3.2.2.2 (Tabelle 3.2 e 3.3); Nigam e Jennings (soluzione esatta lineare a tratti); Newmark e Hall (1982); Baker e Jayaram (2008); scheda W00021 (S_d = 3,79 cm) | [6 casi](#3-spettri-di-risposta-e-di-norma) |
 | Selezione, scalatura e validazione: fattore ai minimi quadrati e per PGA con limitazione, filtraggio e selezione per errore spettrale, tre condizioni della EN 1998-1 §3.2.3.1.2 con fattore comune, legge del periodo di ritorno, verifica preliminare tipo ASCE 7, adattamento spettrale in frequenza rispetto alla scalatura uniforme, raggruppamento PCA + k-medie | `scaling`, `selection`, `validation`, `matching`, `spectral_matching`, `clustering` | EN 1998-1 §3.2.3.1.2(4); ASCE 7-16/7-22 cap. 16 (fonti secondarie); schede W00934 e W00034 | [7 casi](#4-selezione-scalatura-e-validazione) |
-| Integrazione: servizi funzionali con errori tipizzati, API REST, script OpenSeesPy di IDA, ponte verso seismodyn (Sa(T1)), ponte di dati verso SAP2000, flusso completo con esportazione e grafici | `services`, `api`, `idagen`, `integration`, `sap_bridge`, `visualization` | — | [6 casi](#5-integrazione-e-elaborati) |
+| Integrazione: servizi funzionali con errori tipizzati, API REST, script OpenSeesPy di IDA, ponte verso seismodyn (Sa(T1)), ponte di dati verso SAP2000, flusso completo con esportazione e grafici | `services`, `api`, `idagen`, `integration`, `sap_bridge`, `visualization` | — | [6 casi](#5-integrazione-ed-elaborati) |
 
 I 30 script di `examples/` sono stati eseguiti in un ambiente pulito prima della pubblicazione; il loro output è in `examples/output/` ed è quello riprodotto qui. Usano le registrazioni incluse nel repository in `tests/data/` (El Centro 1940 NS, 2688 campioni a 0,02 s; L'Aquila 2009 dell'esercizio HW1, 2401 campioni a 0,005 s; i due fogli di spettri dell'HW1) e registrazioni sintetiche dichiarate come tali; nessuno scarica dati.
 
@@ -740,7 +740,7 @@ Para seleccionar registros esto es solo exploratorio: no sustituye a un filtro p
 
 </details>
 
-### 5. Integrazione e elaborati
+### 5. Integrazione ed elaborati
 
 #### Servizi funzionali: lettura, spettro, fattore di scala e selezione con errori tipizzati
 
