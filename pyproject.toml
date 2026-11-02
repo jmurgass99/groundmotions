@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "groundmotions"
-version = "1.3.0"
+version = "1.3.1"
 description = "Earthquake ground motion records for structural analysis: PEER AT2, CSV and ESM readers, record catalogs and a local flat-file database, baseline correction and Butterworth filtering, intensity measures (Arias, CAV, significant duration), elastic response spectra checked against an exact piecewise-linear solution, EN 1998-1 elastic spectra and simplified ASCE 7 / NSR-10 shapes, Newmark-Hall spectra, record filtering, selection and least-squares scaling, EN 1998-1 3.2.3.1.2 checks of a scaled set, Baker-Jayaram spectral correlation, frequency-domain spectral matching, near-fault pulses, OpenSeesPy IDA script generation, a SAP2000 data bridge and a REST API."
 readme = "README.md"
 requires-python = ">=3.11"

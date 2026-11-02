@@ -348,7 +348,7 @@ def test_aplicar_espectro_conserva_todo_el_modelo() -> None:
 def test_version_unica() -> None:
     """Antes: pyproject 1.0.0, __version__ 1.2.0, FastAPI 1.2.0 fijo."""
     py = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert py["project"]["version"] == __version__ == "1.3.0"
+    assert py["project"]["version"] == __version__ == "1.3.1"
     pytest.importorskip("fastapi")
     from groundmotions.api.app import create_app
 

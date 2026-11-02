@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.1 — 2026-11-02
+
+Fuente: Tabla 6.4 de AS 1170.4-2007 tal como la recoge la ayuda de RAM Structural System (fuente secundaria;
+la norma no se ha consultado).
+
+### Corregido
+- `design_spectrum("AU", …)`: la forma espectral era propia (rampa hasta 3,3·C_h, rama 2,75·C_h/T, C_h = 0,8-1,9
+  por clase) y no seguía la Tabla 6.4. Ahora C_h(T) es el de la tabla para las clases Ae-Ee: rampa a + b·T hasta
+  0,1 s, meseta (2,35 / 2,94 / 3,68), rama c/T hasta 1,5 s y d/T² después. Clase Ce: meseta 4,29 → 3,68
+  (−14 %). Nuevos `AS1170_4_TABLE_6_4` y `as1170_4_spectral_shape` en `_common.seismic_spectra`.
+
 ## 1.3.0 — 2026-11-01
 
 ### Corregido

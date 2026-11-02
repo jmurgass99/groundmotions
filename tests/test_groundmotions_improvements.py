@@ -14,12 +14,12 @@ from groundmotions.spectra_codes import design_spectrum
 
 
 def test_au_spectrum_is_continuous_at_01s_and_rejects_invalid_soil():
-    periods = np.array([0.0999, 0.1000, 0.1001, 0.5, 1.5])
+    periods = np.array([0.0999, 0.1000, 0.1001, 0.3, 1.5])
     r = design_spectrum("AU", ag_g=0.25, periods=periods, soil_class="Ce")
     sa = r["Sa_m_per_s2"]
     assert sa[0] == pytest.approx(sa[1], rel=1e-2)
     assert sa[1] == pytest.approx(sa[2], rel=1e-2)
-    # Meseta constante entre 0.1 y 0.5 s
+    # Meseta constante entre 0.1 y 0.3 s (Tabla 6.4, clase Ce: hasta 1,25/3,68 = 0,34 s)
     assert sa[1] == pytest.approx(sa[3], rel=1e-6)
     with pytest.raises(ValueError, match="soil_class"):
         design_spectrum("AU", ag_g=0.25, soil_class="Z9")
