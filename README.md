@@ -1,5 +1,7 @@
 # groundmotions — registros sísmicos en Python: lectura, procesado, espectros, selección y escalado
 
+**Español** · [English](README.en.md) · [Português](README.pt.md) · [Italiano](README.it.md)
+
 Lectura de acelerogramas PEER AT2, CSV/ASCII y ESM, catálogos de metadatos y base de datos local con flat-file, corrección de línea base y filtros Butterworth, medidas de intensidad (Arias, Husid, D5-95, CAV), espectros de respuesta elásticos contrastados con la solución exacta, espectros elásticos de EN 1998-1 y formas simplificadas de ASCE 7 y NSR-10, espectro de Newmark-Hall, filtro, selección y escalado de registros, comprobación de las tres condiciones de EN 1998-1 §3.2.3.1.2 de un lote, correlación espectral de Baker y Jayaram, ajuste espectral en frecuencia, pulsos de campo cercano, guiones OpenSeesPy para IDA, puente de datos hacia SAP2000 y API REST. Dependencias: `numpy`, `scipy`, `pydantic`.
 
 [![CI](https://github.com/jmurgass99/groundmotions/actions/workflows/ci.yml/badge.svg)](https://github.com/jmurgass99/groundmotions/actions/workflows/ci.yml)
