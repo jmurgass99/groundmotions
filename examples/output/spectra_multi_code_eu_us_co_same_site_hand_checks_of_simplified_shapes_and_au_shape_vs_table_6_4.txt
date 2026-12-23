@@ -1,25 +1,26 @@
 Códigos admitidos: ['EU', 'AU', 'SG', 'US', 'CO']; a_g = 0.25 g, suelo C, I = 1, R = q = 1. Sa en g.
 
   T [s]      EU      SG      US      CO
-   0.00  0.2875  0.2875  0.1200  0.3000
-   0.05  0.3953  0.3953  0.2100  0.4875
-   0.10  0.5031  0.5031  0.3000  0.6750
-   0.20  0.7188  0.7188  0.3000  0.7500
-   0.50  0.7188  0.7188  0.3000  0.7500
-   0.60  0.7188  0.7188  0.2500  0.7500
-   1.00  0.4312  0.4312  0.1500  0.4500
-   2.00  0.2156  0.2156  0.0750  0.2250
-   3.00  0.0958  0.0958  0.0500  0.1500
-   4.00  0.0539  0.0539  0.0375  0.1125
-   5.00  0.0345  0.0345  0.0300  0.0720
+   0.00  0.2875  0.2875  0.1300  0.2875
+   0.05  0.3953  0.3953  0.2356  0.4475
+   0.10  0.5031  0.5031  0.3250  0.6075
+   0.20  0.7188  0.7188  0.3250  0.7188
+   0.50  0.7188  0.7188  0.3000  0.7188
+   0.60  0.7188  0.7188  0.2500  0.7188
+   1.00  0.4312  0.4312  0.1500  0.4650
+   2.00  0.2156  0.2156  0.0750  0.2325
+   3.00  0.0958  0.0958  0.0500  0.1550
+   4.00  0.0539  0.0539  0.0375  0.1081
+   5.00  0.0345  0.0345  0.0300  0.0692
 
 Comprobación a mano:
   EU: Sa(0) = 0.2875, Sa(0.5) = 0.7188, Sa(1) = 0.4312, Sa(4) = 0.0539 → máx. diferencia 0.0e+00 g
-  US: Sa(0) = 0.1200, Sa(0.5) = 0.3000, Sa(1) = 0.1500, Sa(4) = 0.0375 → máx. diferencia 1.4e-17 g
-  CO: Sa(0) = 0.3000, Sa(0.5) = 0.7500, Sa(1) = 0.4500, Sa(5) = 0.0720 → máx. diferencia 5.6e-17 g
-  US: S_S = 0.375 g, S_1 = 0.150 g, S_DS = 0.300 g, S_D1 = 0.150 g, T_0 = 0.10 s, T_s = 0.50 s
-  CO: meseta 2,5·A_a·F_a = 0.750 g, T_C = 0,48·A_v·F_v/(A_a·F_a) = 0.60 s
-  Meseta más alta: CO (0.750 g) — el US la rebaja con el ⅔ de S_DS y la S_S inferida.
+  US: Sa(0) = 0.1300, Sa(0.2) = 0.3250, Sa(1) = 0.1500, Sa(4) = 0.0375 → máx. diferencia 0.0e+00 g
+  CO: Sa(0) = 0.2875, Sa(0.5) = 0.7188, Sa(1) = 0.4650, Sa(5) = 0.0692 → máx. diferencia 0.0e+00 g
+  US: S_S = 0.375 g, S_1 = 0.150 g, S_DS = 0.325 g, S_D1 = 0.150 g, T_0 = 0.09 s, T_s = 0.46 s
+  CO: meseta 2,5·A_a·F_a = 0.719 g, T_C = 0,48·A_v·F_v/(A_a·F_a) = 0.65 s, T_L = 2,4·F_v = 3.72 s
+  US con S_S = 0,885 g, S_1 = 0,402 g, T_L = 16 s, suelo C, R = 8: C_s = 0.0885 en la meseta y 0.0645 con T = 0,7792 s (ejemplo publicado: 0,0885 y 0,0645)
+  Meseta más alta: EU (0.719 g) — el US la rebaja con el ⅔ de S_DS y la S_S inferida.
 
 Con q = 3.0 el paquete divide el elástico: Se/q = 0.0958 g en T = 0 y 0.0180 g en T = 4 s. El espectro de cálculo de EN 1998-1 §3.2.2.5 tiene otra rama en 0–T_B y una cota inferior β·a_g (β = 0,2 recomendado) = 0.050 g, mayor que lo que da el paquete en 4 s.
 

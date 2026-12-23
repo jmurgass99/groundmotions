@@ -43,6 +43,7 @@ class SelectionResult:
     selected: list[dict]
     SFs: list[float]
     records: list[Any] = field(repr=False)
+    duplicates_skipped: list[dict] = field(default_factory=list)
 
 
 def select_records(inp: SelectionInput) -> SelectionResult:
@@ -86,4 +87,5 @@ def select_records(inp: SelectionInput) -> SelectionResult:
         selected=raw["selected"],
         SFs=[float(s) for s in raw["SFs"]],
         records=raw["records"],
+        duplicates_skipped=raw["duplicates_skipped"],
     )

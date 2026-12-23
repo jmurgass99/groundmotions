@@ -9,6 +9,7 @@ def test_idagen_script_in_seismicrecords():
         sdof=SDOFModel(mass=1.0, k=39.478, zeta=0.05),
         records=["GM0.AT2", "GM1.AT2", "GM2.AT2"],
         scale_factors=[0.5, 1.0, 1.5, 2.0],
+        gm_dt=0.01,
     )
     res = generate_ida_script(inp)
     assert res.script != ""

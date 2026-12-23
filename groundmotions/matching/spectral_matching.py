@@ -10,7 +10,7 @@ de Hancock.
 Algoritmo
 ---------
 Para cada iteracion:
-  1. Calcular Sa(T) del registro actual via Newmark-beta.
+  1. Calcular Sa(T) del registro actual con ResponseSpectrum.
   2. Calcular ratio target_Sa / Sa_actual para cada periodo T.
   3. Interpolar los ratios al dominio de frecuencia (f = 1/T).
   4. Aplicar el ratio como ganancia suavizada al espectro FFT.
@@ -30,6 +30,9 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from ..record import SeismicRecord
+from ..spectra import ResponseSpectrum
+
 
 @dataclass
 class SpectralMatchOutput:
@@ -45,72 +48,19 @@ class SpectralMatchOutput:
     max_misfit: float = 0.0       # misfit maximo final
 
 
-# ---- Newmark-beta SDOF solver -----------------------------------------------
-
-def _sdof_response(ag: np.ndarray, dt: float, T: float,
-                   zeta: float) -> tuple[np.ndarray, int]:
-    """Respuesta de desplazamiento de un SDOF via Newmark-beta.
-
-    Returns
-    -------
-    u : np.ndarray  historia de desplazamiento relativo
-    idx_max : int   indice del maximo absoluto (t_max)
-    """
-    if T <= 0:
-        return np.zeros_like(ag), 0
-
-    omega = 2.0 * np.pi / T
-    k = omega ** 2
-    c = 2.0 * zeta * omega
-    gamma = 0.5
-    beta = 0.25
-
-    n = len(ag)
-    u = np.zeros(n)
-    v = np.zeros(n)
-    a = np.zeros(n)
-    a[0] = -ag[0]
-
-    a1 = 1.0 / (beta * dt ** 2)
-    a4 = gamma / (beta * dt)
-    K_hat = k + a1 + a4 * c
-
-    for i in range(n - 1):
-        F = -ag[i + 1]
-        f_hat = (F
-                 + (a1 * u[i] + (1.0 / (beta * dt)) * v[i]
-                    + (1.0 / (2.0 * beta) - 1.0) * a[i])
-                 + c * (a4 * u[i] + (gamma / beta - 1.0) * v[i]
-                        + dt * (gamma / (2.0 * beta) - 1.0) * a[i]))
-        u[i + 1] = f_hat / K_hat
-        v[i + 1] = (a4 * (u[i + 1] - u[i])
-                     - (gamma / beta - 1.0) * v[i]
-                     - dt * (gamma / (2.0 * beta) - 1.0) * a[i])
-        a[i + 1] = (a1 * (u[i + 1] - u[i])
-                     - (1.0 / (beta * dt)) * v[i]
-                     - (1.0 / (2.0 * beta) - 1.0) * a[i])
-
-    idx_max = int(np.argmax(np.abs(u)))
-    return u, idx_max
-
+# ---- Espectro de respuesta --------------------------------------------------
 
 def _compute_sa(ag: np.ndarray, dt: float, periods: np.ndarray,
                 zeta: float) -> np.ndarray:
-    """Calcula pseudo-aceleracion espectral Sa [g] para cada periodo.
+    """Pseudo-aceleracion Sa para cada periodo, en las unidades de ``ag``.
 
-    Returns
-    -------
-    sa : np.ndarray  Sa [g] para cada periodo (mismas unidades que ag)
+    Usa ``ResponseSpectrum`` (subpasos hasta T/50). El Newmark propio con el dt
+    del registro declaraba convergencia con errores de casi el 20 % en
+    periodos de pocos pasos.
     """
-    sa = np.zeros(len(periods))
-    for j, T in enumerate(periods):
-        if T <= 0:
-            sa[j] = float(np.max(np.abs(ag)))
-            continue
-        omega = 2.0 * np.pi / T
-        u, _ = _sdof_response(ag, dt, T, zeta)
-        sa[j] = float(np.max(np.abs(u)) * omega ** 2)
-    return sa
+    ag = np.asarray(ag, dtype=float)
+    record = SeismicRecord(np.arange(ag.size) * dt, ag)
+    return ResponseSpectrum(record, periods, xi=zeta).Sa
 
 
 # ---- Frequency-domain scaling -----------------------------------------------

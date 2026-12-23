@@ -38,7 +38,8 @@ def main() -> None:
     registros = ["ElCentro_NS_g.txt", "LAquila_HW1_g.txt", "SYN_3Hz_g.txt"]
     factores = [0.5, 1.0, 1.5, 2.0, 3.0]
     out = generate_ida_script(IDAGenIn(sdof=SDOFModel(mass=m, k=k, zeta=xi), records=registros,
-                                       scale_factors=factores, dt=0.01, npts=3000, gm_dt=0.02))
+                                       scale_factors=factores, dt=0.01, npts=3000,
+                                       gm_dt=[0.02, 0.005, 0.02]))   # L'Aquila va a 0,005 s
     p = OUT / "ida_sdof_opensees.py"
     p.write_text(out.script, encoding="utf-8")
     compile(out.script, str(p), "exec")
@@ -59,9 +60,10 @@ def main() -> None:
 
     print("\nValidación de la entrada (Pydantic):")
     malas = {
-        "registros duplicados": dict(sdof=SDOFModel(mass=m, k=k), records=["a.txt", "a.txt"], scale_factors=[1.0]),
-        "factor no positivo": dict(sdof=SDOFModel(mass=m, k=k), records=["a.txt"], scale_factors=[1.0, 0.0]),
-        "sin modelo": dict(records=["a.txt"], scale_factors=[1.0]),
+        "registros duplicados": dict(sdof=SDOFModel(mass=m, k=k), records=["a.txt", "a.txt"], scale_factors=[1.0], gm_dt=0.01),
+        "factor no positivo": dict(sdof=SDOFModel(mass=m, k=k), records=["a.txt"], scale_factors=[1.0, 0.0], gm_dt=0.01),
+        "sin modelo": dict(records=["a.txt"], scale_factors=[1.0], gm_dt=0.01),
+        "sin Δt del registro": dict(sdof=SDOFModel(mass=m, k=k), records=["a.txt"], scale_factors=[1.0]),
     }
     for nombre, kw in malas.items():
         try:

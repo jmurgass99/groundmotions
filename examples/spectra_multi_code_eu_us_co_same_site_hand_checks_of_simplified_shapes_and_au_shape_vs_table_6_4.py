@@ -3,10 +3,11 @@
 `spectra_codes.design_spectrum(code, ag_g, periods, soil_class, importance, R_or_q)` devuelve Sa en m/s²:
   * EU/SG: elástico Tipo 1 de EN 1998-1 (η = 1) dividido por q. Con q > 1 NO es el espectro de cálculo de
     §3.2.2.5 (otra rama en 0–T_B y cota inferior β·a_g, β = 0,2 recomendado).
-  * US: forma de ASCE 7-22 §11.4 con S_S = 1,5·a_g y S_1 = 0,6·a_g INFERIDOS (no de los mapas), F_a y F_v
-    fijos por clase (C: 1,2 y 1,5) y sin rama T_L: S_DS = ⅔·F_a·S_S, S_D1 = ⅔·F_v·S_1, T_s = S_D1/S_DS.
-  * CO: forma de NSR-10 §A.2.6 con A_v = A_a = a_g, F_a/F_v fijos (C: 1,2 y 1,5), meseta 2,5·A_a·F_a·I,
-    rama 1,2·A_v·F_v·I/T y T_L = 4 s fijo (no contrastado con las tablas de la norma).
+  * US: ASCE 7-16 §11.4 con F_a(S_S) y F_v(S_1) de las tablas 11.4-1 y 11.4-2 (fuente secundaria). En la
+    comparación S_S = 1,5·a_g y S_1 = 0,6·a_g son INFERIDOS (no de los mapas) y no hay rama T_L; después se
+    repite con `ss_g`, `s1_g` y `TL_s` del ejemplo resuelto de SkyCiv (Portland). S_DS = ⅔·F_a·S_S, S_D1 = ⅔·F_v·S_1, T_s = S_D1/S_DS.
+  * CO: NSR-10 §A.2.6.1 con A_v = A_a = a_g y F_a, F_v interpolados en las tablas A.2.4-3 y A.2.4-4
+    (C con 0,25: 1,15 y 1,55), meseta 2,5·A_a·F_a·I, rama 1,2·A_v·F_v·I/T y T_L = 2,4·F_v.
   * AU: AS 1170.4-2007 con C_h(T) de la Tabla 6.4 para las clases Ae-Ee (desde la 1.3.1; antes era una
     forma propia, 3,3·C_h en la meseta, que no seguía la tabla). El caso compara las cinco clases con las
     expresiones de la tabla escritas a mano, tomadas de la ayuda de RAM Structural System (fuente
@@ -35,18 +36,23 @@ def main() -> None:
     S, TB, TC, TD = 1.15, 0.20, 0.60, 2.0
     eu_mano = {0.0: ag * S, 0.5: 2.5 * ag * S, 1.0: 2.5 * ag * S * TC / 1.0, 4.0: 2.5 * ag * S * TC * TD / 16}
     SS, S1 = 1.5 * ag, 0.6 * ag
-    SDS, SD1 = 2 / 3 * 1.2 * SS, 2 / 3 * 1.5 * S1
+    SDS, SD1 = 2 / 3 * 1.3 * SS, 2 / 3 * 1.5 * S1
     Ts = SD1 / SDS
-    us_mano = {0.0: 0.4 * SDS, 0.5: SDS, 1.0: SD1 / 1.0, 4.0: SD1 / 4.0}
-    SDS_co, SD1_co = 2.5 * ag * 1.2, 1.2 * ag * 1.5
+    us_mano = {0.0: 0.4 * SDS, 0.2: SDS, 1.0: SD1 / 1.0, 4.0: SD1 / 4.0}
+    Fa_co, Fv_co = (1.2 + 1.1) / 2, (1.6 + 1.5) / 2     # suelo C entre A = 0,2 y 0,3
+    SDS_co, SD1_co, TL_co = 2.5 * ag * Fa_co, 1.2 * ag * Fv_co, 2.4 * Fv_co
     Tc_co = SD1_co / SDS_co
-    co_mano = {0.0: 0.4 * SDS_co, 0.5: SDS_co, 1.0: SD1_co / 1.0, 5.0: SD1_co * 4.0 / 25.0}
+    co_mano = {0.0: 0.4 * SDS_co, 0.5: SDS_co, 1.0: SD1_co / 1.0, 5.0: SD1_co * TL_co / 25.0}
     print("\nComprobación a mano:")
     for nombre, mano in (("EU", eu_mano), ("US", us_mano), ("CO", co_mano)):
         dif = max(abs(sa[nombre][list(T).index(x)] - v) for x, v in mano.items())
         print(f"  {nombre}: " + ", ".join(f"Sa({x:g}) = {v:.4f}" for x, v in mano.items()) + f" → máx. diferencia {dif:.1e} g")
     print(f"  US: S_S = {SS:.3f} g, S_1 = {S1:.3f} g, S_DS = {SDS:.3f} g, S_D1 = {SD1:.3f} g, T_0 = {0.2 * Ts:.2f} s, T_s = {Ts:.2f} s")
-    print(f"  CO: meseta 2,5·A_a·F_a = {SDS_co:.3f} g, T_C = 0,48·A_v·F_v/(A_a·F_a) = {Tc_co:.2f} s")
+    print(f"  CO: meseta 2,5·A_a·F_a = {SDS_co:.3f} g, T_C = 0,48·A_v·F_v/(A_a·F_a) = {Tc_co:.2f} s, T_L = 2,4·F_v = {TL_co:.2f} s")
+    us = {t: design_spectrum("US", 0.0, np.array([t]), "C", R_or_q=8.0, ss_g=0.885, s1_g=0.402, TL_s=16.0)
+          ["Sa_m_per_s2"][0] / G for t in (0.3, 0.7792)}
+    print(f"  US con S_S = 0,885 g, S_1 = 0,402 g, T_L = 16 s, suelo C, R = 8: C_s = {us[0.3]:.4f} en la meseta y "
+          f"{us[0.7792]:.4f} con T = 0,7792 s (ejemplo publicado: 0,0885 y 0,0645)")
     k = max(sa, key=lambda c: sa[c].max())
     print(f"  Meseta más alta: {k} ({sa[k].max():.3f} g) — el US la rebaja con el ⅔ de S_DS y la S_S inferida.")
 

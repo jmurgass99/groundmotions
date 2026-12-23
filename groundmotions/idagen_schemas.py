@@ -6,7 +6,7 @@ construye/recicla el modelo y lanza un analisis transitorio. NO ejecuta OpenSees
 """
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, PositiveFloat, PositiveInt, model_validator
 
 
 class SDOFModel(BaseModel):
@@ -35,8 +35,11 @@ class IDAGenIn(BaseModel):
     scale_factors: list[float] = Field(..., min_length=1, description="Factores de escala de intensidad.")
 
     dt: float = Field(0.01, gt=0.0, description="Paso de integracion del analisis transitorio [s].")
-    npts: int = Field(2000, ge=1, description="Numero de pasos por analisis transitorio.")
-    gm_dt: float = Field(0.01, gt=0.0, description="dt del registro sismico [s].")
+    npts: PositiveInt | list[PositiveInt] = Field(
+        2000, description="Pasos por analisis transitorio: uno comun o uno por registro.")
+    # Sin valor por defecto: un dt supuesto desplaza el espectro del registro.
+    gm_dt: PositiveFloat | list[PositiveFloat] = Field(
+        ..., description="dt de los registros [s]: uno comun a todos o uno por registro.")
     g: float = Field(9.81, gt=0.0, description="Aceleracion de la gravedad (factor de unidades del timeSeries).")
 
     @model_validator(mode="after")
@@ -45,6 +48,10 @@ class IDAGenIn(BaseModel):
             raise ValueError("Debe darse 'model_snippet' o 'sdof'.")
         if len(set(self.records)) != len(self.records):
             raise ValueError("Nombres de registros duplicados.")
+        for nombre in ("gm_dt", "npts"):
+            valor = getattr(self, nombre)
+            if isinstance(valor, list) and len(valor) != len(self.records):
+                raise ValueError(f"{nombre}: {len(valor)} valores para {len(self.records)} registros.")
         for sf in self.scale_factors:
             if sf <= 0.0:
                 raise ValueError(f"Factor de escala no positivo: {sf}.")

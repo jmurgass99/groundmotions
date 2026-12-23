@@ -42,6 +42,10 @@ def generate_ida_script(model: IDAGenIn) -> IDAGenOut:
     n_records = len(model.records)
     n_scales = len(model.scale_factors)
     n_analyses = n_records * n_scales
+    # Un valor por registro: con un dt comun, un registro de otro muestreo se
+    # estiraba o comprimia en el tiempo sin que OpenSees avisara.
+    gm_dts = model.gm_dt if isinstance(model.gm_dt, list) else [model.gm_dt] * n_records
+    npts = model.npts if isinstance(model.npts, list) else [model.npts] * n_records
 
     if model.model_snippet is not None:
         # indentar el snippet del usuario para que viva dentro de la funcion builder
@@ -61,8 +65,6 @@ def generate_ida_script(model: IDAGenIn) -> IDAGenOut:
     L.append("]")
     L.append(f"SCALE_FACTORS = {list(model.scale_factors)!r}")
     L.append(f"DT = {model.dt!r}")
-    L.append(f"NPTS = {model.npts!r}")
-    L.append(f"GM_DT = {model.gm_dt!r}")
     L.append(f"G = {model.g!r}")
     L.append("")
     L.append("results = {}")
@@ -82,7 +84,7 @@ def generate_ida_script(model: IDAGenIn) -> IDAGenOut:
             L.append(f"# ===== Analisis {tag}/{n_analyses}: record {rec!r}, escala {sf!r} =====")
             L.append("build_model()")
             L.append(
-                f"ops.timeSeries('Path', {ts_tag}, '-dt', GM_DT, "
+                f"ops.timeSeries('Path', {ts_tag}, '-dt', {gm_dts[ridx]!r}, "
                 f"'-filePath', {rec!r}, '-factor', G * {sf!r})"
             )
             L.append(f"ops.pattern('UniformExcitation', {pat_tag}, 1, '-accel', {ts_tag})")
@@ -97,7 +99,7 @@ def generate_ida_script(model: IDAGenIn) -> IDAGenOut:
             L.append("ops.algorithm('Newton')")
             L.append("ops.integrator('Newmark', 0.5, 0.25)")
             L.append("ops.analysis('Transient')")
-            L.append(f"ok = ops.analyze(NPTS, DT)")
+            L.append(f"ok = ops.analyze({npts[ridx]}, DT)")
             L.append(f"results[({rec!r}, {sf!r})] = ok")
             L.append("ops.remove('recorders')")
             L.append("")

@@ -1,7 +1,7 @@
 1) Filtro: 10 → 7 (excluidos: SYN04, SYN05, SYN08)
 2) Selección: 7 registros: ElCentro_NS ×0.92, SYN07 ×1.27, LAquila_HW1 ×1.28, SYN06 ×1.04, SYN03 ×1.21, SYN02 ×1.08, SYN01 ×1.39
 3) EC8: antes mín(media/Se) = 0.606, PGA media 0.288 g → λ = 1.485 → mín = 0.900, PGA media 0.427 g ≥ 0.287: all_criteria_ok = True
-4) Exportados 21 ficheros en end_to_end/records/; memoria seleccion.md (37 líneas). Tabla de la memoria:
+4) Exportados 21 ficheros en end_to_end/records/; memoria seleccion.md (40 líneas). Tabla de la memoria:
    | # | Name | Event | Mw | Rjb (km) | Vs30 (m/s) | PGA (g) | SF | Scaled PGA (g) |
    |---|------|-------|----|----------|------------|---------|----|---------------|
    | 1 | ElCentro_NS | Imperial Valley 1940 | 6.95 | — | 213 | 0.349 | 1.369 | 0.477 |
@@ -11,4 +11,4 @@
    | 5 | SYN03 | sintético | 7.10 | 35.0 | 220 | 0.180 | 1.794 | 0.323 |
    | 6 | SYN02 | sintético | 6.80 | 22.0 | 300 | 0.250 | 1.603 | 0.401 |
    | 7 | SYN01 | sintético | 6.30 | 14.0 | 260 | 0.200 | 2.059 | 0.412 |
-5) Gráficos: ['acelerogramas.png', 'espectros.png'] (259 kB en total)
+5) Gráficos: ['acelerogramas.png', 'espectros.png'] (289 kB en total)

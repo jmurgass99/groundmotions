@@ -8,6 +8,7 @@ from .record import SeismicRecord, RecordMetadata
 # Re-export the canonical RecordFilter (defined in filter.py) so that legacy
 # imports `from groundmotions.selection import RecordFilter` keep working.
 from .filter import RecordFilter  # noqa: F401
+from .duplicates import find_duplicates
 
 
 class RecordSelector:
@@ -91,12 +92,18 @@ class RecordSelector:
 
         # Sort by spectral error (best match first)
         pool.sort(key=lambda x: x["error"])
-        selected = pool[:self.n_select]
+        # Un registro repetido no cuenta como otro acelerograma del lote.
+        dup = find_duplicates([item["record"] for item in pool])
+        selected = [it for i, it in enumerate(pool) if i not in dup][:self.n_select]
 
         return {
             "n_candidates_before_filter": len(candidates),
             "n_after_filter": len(pool),
             "n_selected": len(selected),
+            "duplicates_skipped": [
+                {"name": pool[i]["record"].metadata.name,
+                 "duplicate_of": pool[j]["record"].metadata.name}
+                for i, j in dup.items()],
             "selected": [
                 {
                     "name": item["record"].metadata.name,

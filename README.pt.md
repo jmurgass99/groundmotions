@@ -22,7 +22,7 @@ Antes de uma análise dinâmica não linear há um trabalho prévio que costuma 
 
 **Não o use para**
 
-- obter o espetro de projeto de um local fora da EN 1998-1: os ramos US e CO de `design_spectrum` inferem ou fixam coeficientes (S_S = 1,5·a_g, F_a/F_v fixos, A_v = A_a, T_L fixo) e o AU (AS 1170.4) segue a Tabela 6.4 tal como a recolhe uma fonte secundária;
+- obter o espetro de projeto de um local fora da EN 1998-1: os ramos US e CO de `design_spectrum` são simplificados (US: S_S = 1,5·a_g e S_1 = 0,6·a_g se não forem dados `ss_g` e `s1_g`; CO: A_v = A_a se não for dado `av_g`) e o AU (AS 1170.4) segue a Tabela 6.4 tal como a recolhe uma fonte secundária;
 - certificar um conjunto segundo a ASCE 7: `ASCE7Validator` trabalha com uma componente por registo e exige 100 % do objetivo; a norma usa a média do RotD100 de pares a 90 %;
 - um CMS a sério: `cms_spectrum` supõe uma mediana plana e não usa nenhuma lei de atenuação;
 - descarregar registos: `PEERDatabase`, `ESMDatabase` e `CESMDDatabase` não descarregam nada; os catálogos só trazem metadados transcritos, não contrastados com os flat-files;
@@ -468,25 +468,26 @@ Tipo 1 frente a Tipo 2 en terreno C con la misma a_g = 0.3 g (en la norma cada t
 Códigos admitidos: ['EU', 'AU', 'SG', 'US', 'CO']; a_g = 0.25 g, suelo C, I = 1, R = q = 1. Sa en g.
 
   T [s]      EU      SG      US      CO
-   0.00  0.2875  0.2875  0.1200  0.3000
-   0.05  0.3953  0.3953  0.2100  0.4875
-   0.10  0.5031  0.5031  0.3000  0.6750
-   0.20  0.7188  0.7188  0.3000  0.7500
-   0.50  0.7188  0.7188  0.3000  0.7500
-   0.60  0.7188  0.7188  0.2500  0.7500
-   1.00  0.4312  0.4312  0.1500  0.4500
-   2.00  0.2156  0.2156  0.0750  0.2250
-   3.00  0.0958  0.0958  0.0500  0.1500
-   4.00  0.0539  0.0539  0.0375  0.1125
-   5.00  0.0345  0.0345  0.0300  0.0720
+   0.00  0.2875  0.2875  0.1300  0.2875
+   0.05  0.3953  0.3953  0.2356  0.4475
+   0.10  0.5031  0.5031  0.3250  0.6075
+   0.20  0.7188  0.7188  0.3250  0.7188
+   0.50  0.7188  0.7188  0.3000  0.7188
+   0.60  0.7188  0.7188  0.2500  0.7188
+   1.00  0.4312  0.4312  0.1500  0.4650
+   2.00  0.2156  0.2156  0.0750  0.2325
+   3.00  0.0958  0.0958  0.0500  0.1550
+   4.00  0.0539  0.0539  0.0375  0.1081
+   5.00  0.0345  0.0345  0.0300  0.0692
 
 Comprobación a mano:
   EU: Sa(0) = 0.2875, Sa(0.5) = 0.7188, Sa(1) = 0.4312, Sa(4) = 0.0539 → máx. diferencia 0.0e+00 g
-  US: Sa(0) = 0.1200, Sa(0.5) = 0.3000, Sa(1) = 0.1500, Sa(4) = 0.0375 → máx. diferencia 1.4e-17 g
-  CO: Sa(0) = 0.3000, Sa(0.5) = 0.7500, Sa(1) = 0.4500, Sa(5) = 0.0720 → máx. diferencia 5.6e-17 g
-  US: S_S = 0.375 g, S_1 = 0.150 g, S_DS = 0.300 g, S_D1 = 0.150 g, T_0 = 0.10 s, T_s = 0.50 s
-  CO: meseta 2,5·A_a·F_a = 0.750 g, T_C = 0,48·A_v·F_v/(A_a·F_a) = 0.60 s
-  Meseta más alta: CO (0.750 g) — el US la rebaja con el ⅔ de S_DS y la S_S inferida.
+  US: Sa(0) = 0.1300, Sa(0.2) = 0.3250, Sa(1) = 0.1500, Sa(4) = 0.0375 → máx. diferencia 0.0e+00 g
+  CO: Sa(0) = 0.2875, Sa(0.5) = 0.7188, Sa(1) = 0.4650, Sa(5) = 0.0692 → máx. diferencia 0.0e+00 g
+  US: S_S = 0.375 g, S_1 = 0.150 g, S_DS = 0.325 g, S_D1 = 0.150 g, T_0 = 0.09 s, T_s = 0.46 s
+  CO: meseta 2,5·A_a·F_a = 0.719 g, T_C = 0,48·A_v·F_v/(A_a·F_a) = 0.65 s, T_L = 2,4·F_v = 3.72 s
+  US con S_S = 0,885 g, S_1 = 0,402 g, T_L = 16 s, suelo C, R = 8: C_s = 0.0885 en la meseta y 0.0645 con T = 0,7792 s (ejemplo publicado: 0,0885 y 0,0645)
+  Meseta más alta: EU (0.719 g) — el US la rebaja con el ⅔ de S_DS y la S_S inferida.
 
 Con q = 3.0 el paquete divide el elástico: Se/q = 0.0958 g en T = 0 y 0.0180 g en T = 4 s. El espectro de cálculo de EN 1998-1 §3.2.2.5 tiene otra rama en 0–T_B y una cota inferior β·a_g (β = 0,2 recomendado) = 0.050 g, mayor que lo que da el paquete en 4 s.
 
@@ -690,32 +691,32 @@ Clave 'scope' del resultado: screening: single-component mean >= 100 % of target
 
 </details>
 
-#### Ajuste espetral em frequência face a escalamento uniforme, medido com um motor independente
+#### Ajuste espetral em frequência face a escalamento uniforme, medido com a solução exata
 
 <details><summary>Saída real de <code>python examples/matching_frequency_domain_spectral_match_el_centro_to_ec8_vs_uniform_median_scaling_and_independent_spectrum_check.py</code></summary>
 
 ```text
-El Centro NS → EC8 Tipo 1 B, a_g = 0,30 g. Sa [g] con ResponseSpectrum (independiente del ajuste) y,
-para el registro ajustado, también con el Newmark β = 1/4 que usa el propio ajuste:
+El Centro NS → EC8 Tipo 1 B, a_g = 0,30 g. Sa [g] con la solución exacta (independiente del ajuste) y,
+para el registro ajustado, también la Sa que declara el propio ajuste:
   T [s] objetivo original ajuste FFT   error su motor uniforme   error
-   0.10    0.720    0.570      0.750   +4.2%    0.787    0.727   +1.0%
-   0.15    0.900    0.581      1.075  +19.5%    0.848    0.741  -17.6%
-   0.20    0.900    0.651      0.890   -1.1%    0.894    0.830   -7.8%
-   0.30    0.900    0.708      0.898   -0.2%    0.875    0.903   +0.3%
-   0.50    0.900    0.832      0.925   +2.7%    0.916    1.061  +17.9%
-   0.75    0.600    0.582      0.572   -4.7%    0.570    0.742  +23.6%
-   1.00    0.450    0.515      0.493   +9.6%    0.493    0.656  +45.9%
-   1.50    0.300    0.190      0.278   -7.2%    0.278    0.242  -19.3%
-   2.00    0.225    0.178      0.226   +0.4%    0.226    0.227   +0.7%
+   0.10    0.720    0.570      0.711   -1.2%    0.712    0.721   +0.2%
+   0.15    0.900    0.582      0.885   -1.7%    0.884    0.736  -18.2%
+   0.20    0.900    0.650      0.889   -1.2%    0.890    0.823   -8.6%
+   0.30    0.900    0.707      0.887   -1.5%    0.887    0.895   -0.5%
+   0.50    0.900    0.831      0.914   +1.5%    0.915    1.052  +16.9%
+   0.75    0.600    0.582      0.570   -5.0%    0.570    0.736  +22.7%
+   1.00    0.450    0.515      0.492   +9.3%    0.492    0.652  +44.8%
+   1.50    0.300    0.190      0.278   -7.3%    0.278    0.240  -20.0%
+   2.00    0.225    0.178      0.226   +0.4%    0.226    0.225   -0.0%
 
-spectral_match: 4 iteraciones, converged = True, error máx. según su motor 9.5 %; historia [42.5, 24.3, 12.7, 9.5] %
-  error máx. medido con ResponseSpectrum: 19.5 % en T = 0.15 s, donde su motor da 0.848 g y el independiente 1.075 g (7.5 pasos por periodo con Δt = 0.02 s)
-match_to_target: factor 1.2752 en 5 iteraciones, converged = False, error máx. 45.6 % (su motor) / 45.9 % (ResponseSpectrum)
-  un único factor: Sa_uniforme/Sa_original = 1.2752–1.2752 en todos los periodos
+spectral_match: 4 iteraciones, converged = True, error máx. según su motor 9.4 %; historia [36.7, 22.3, 12.7, 9.4] %
+  error máx. medido con la solución exacta: 9.3 % en T = 1.0 s, donde su motor da 0.492 g y la exacta 0.492 g; diferencia máx. entre ambas 0.14 %
+match_to_target: factor 1.2657 en 5 iteraciones, converged = False, error máx. 44.8 % (su motor) / 44.8 % (exacta)
+  un único factor: Sa_uniforme/Sa_original = 1.2657–1.2657 en todos los periodos
 
-Efecto en el registro: PGA 0.349 → 0.448 g (FFT) y 0.445 g (uniforme); Arias 1.824 → 2.861 m/s (FFT)
-Correlación original–ajustado (FFT): 0.976 con retardo 0 muestras: la fase se conserva (la ganancia es real y positiva) y la forma de onda cambia poco.
-Con el mismo objetivo y tolerancia, el ajuste en frecuencia queda más cerca (19.5 % frente a 45.9 %).
+Efecto en el registro: PGA 0.349 → 0.432 g (FFT) y 0.441 g (uniforme); Arias 1.824 → 2.675 m/s (FFT)
+Correlación original–ajustado (FFT): 0.984 con retardo 0 muestras: la fase se conserva (la ganancia es real y positiva) y la forma de onda cambia poco.
+Con el mismo objetivo y tolerancia, el ajuste en frecuencia queda más cerca (9.3 % frente a 44.8 %).
 ```
 
 </details>
@@ -774,7 +775,7 @@ Errores tipados (todos son RecordError y ValueError):
 <details><summary>Saída real de <code>python examples/rest_api_testclient_info_spectrum_scale_select_400_errors_and_unmounted_spectral_match_endpoint.py</code></summary>
 
 ```text
-GET /api/records/info → groundmotions 1.3.1 (OpenAPI: 1.3.1); rutas ['/api/records/info', '/api/records/spectrum', '/api/records/scale', '/api/records/select']
+GET /api/records/info → groundmotions 1.4.0 (OpenAPI: 1.4.0); rutas ['/api/records/info', '/api/records/spectrum', '/api/records/scale', '/api/records/select']
 POST /spectrum (El Centro 0–20 s) → 200: PGA 0.3487 g, Sa máx 0.853 g en T = 0.60 s; máx |API − ResponseSpectrum| = 0.0e+00 g
 POST /scale (uniform) → 200: SF = 1.0828, recortado 1.0828, en límites True
 POST /scale (peak) → 200: SF = 1.0323, recortado 1.0323, en límites True
@@ -785,7 +786,7 @@ POST /select (Mw 6–7,5) → 200: 3 candidatos, 2 tras filtro: SF 4.00 Mw 6.2 R
   n_T fuera de rango: 422 — 1 error(es) de validación
 
 POST /api/records/spectral-match sin registrar → 404
-Tras register_spectral_match_endpoint(app) → factor uniforme 1.0864, error máx. 24.0 %, converged = False (un solo factor: la forma no cambia)
+Tras register_spectral_match_endpoint(app) → factor uniforme 1.0817, error máx. 23.7 %, converged = False (un solo factor: la forma no cambia)
 ```
 
 </details>
@@ -797,13 +798,13 @@ Tras register_spectral_match_endpoint(app) → factor uniforme 1.0864, error má
 ```text
 SDOF: m = 100.0 t, T = 0.759 s → ω = 8.2782 rad/s, k = m·ω² = 6852.9 kN/m; a₀ = 2ξω = 0.82782 1/s
 
-Guion escrito en out/ida_sdof_opensees.py: 270 líneas, compila sin errores
+Guion escrito en out/ida_sdof_opensees.py: 268 líneas, compila sin errores
   n_records = 3, n_scales = 5, n_analyses = 15; 'ops.analyze(' aparece 15 veces; 15 ficheros de salida distintos; 189 llamadas ops.*
   a₀ en el guion = 0.82782 (a mano 0.82782); duración de cada análisis = NPTS·DT = 30 s
   Primer bloque de análisis:
     | # ===== Analisis 1/15: record 'ElCentro_NS_g.txt', escala 0.5 =====
     | build_model()
-    | ops.timeSeries('Path', 101, '-dt', GM_DT, '-filePath', 'ElCentro_NS_g.txt', '-factor', G * 0.5)
+    | ops.timeSeries('Path', 101, '-dt', 0.02, '-filePath', 'ElCentro_NS_g.txt', '-factor', G * 0.5)
     | ops.pattern('UniformExcitation', 201, 1, '-accel', 101)
     | ops.recorder('Node', '-file', 'ida_r0_s0.out', '-time', '-node', 2, '-dof', 1, 'disp')
   openseespy instalado: False. El generador no ejecuta nada en ningún caso.
@@ -812,6 +813,7 @@ Validación de la entrada (Pydantic):
   registros duplicados: ValidationError — Value error, Nombres de registros duplicados.
   factor no positivo: ValidationError — Value error, Factor de escala no positivo: 0.0.
   sin modelo: ValidationError — Value error, Debe darse 'model_snippet' o 'sdof'.
+  sin Δt del registro: ValidationError — Field required
 ```
 
 </details>
@@ -871,7 +873,7 @@ Rechazos:
 1) Filtro: 10 → 7 (excluidos: SYN04, SYN05, SYN08)
 2) Selección: 7 registros: ElCentro_NS ×0.92, SYN07 ×1.27, LAquila_HW1 ×1.28, SYN06 ×1.04, SYN03 ×1.21, SYN02 ×1.08, SYN01 ×1.39
 3) EC8: antes mín(media/Se) = 0.606, PGA media 0.288 g → λ = 1.485 → mín = 0.900, PGA media 0.427 g ≥ 0.287: all_criteria_ok = True
-4) Exportados 21 ficheros en end_to_end/records/; memoria seleccion.md (37 líneas). Tabla de la memoria:
+4) Exportados 21 ficheros en end_to_end/records/; memoria seleccion.md (40 líneas). Tabla de la memoria:
    | # | Name | Event | Mw | Rjb (km) | Vs30 (m/s) | PGA (g) | SF | Scaled PGA (g) |
    |---|------|-------|----|----------|------------|---------|----|---------------|
    | 1 | ElCentro_NS | Imperial Valley 1940 | 6.95 | — | 213 | 0.349 | 1.369 | 0.477 |
@@ -881,7 +883,7 @@ Rechazos:
    | 5 | SYN03 | sintético | 7.10 | 35.0 | 220 | 0.180 | 1.794 | 0.323 |
    | 6 | SYN02 | sintético | 6.80 | 22.0 | 300 | 0.250 | 1.603 | 0.401 |
    | 7 | SYN01 | sintético | 6.30 | 14.0 | 260 | 0.200 | 2.059 | 0.412 |
-5) Gráficos: ['acelerogramas.png', 'espectros.png'] (259 kB en total)
+5) Gráficos: ['acelerogramas.png', 'espectros.png'] (289 kB en total)
 ```
 
 </details>
@@ -897,15 +899,15 @@ Rechazos:
 
 ## Limitações
 
-- Três motores de espetro com convenções diferentes: `ResponseSpectrum` (β = 1/6 com subpassos até T/50, Sa = ω²·S_d em g), `services.build_response_spectrum` (β = 1/4 com o Δt do registo; Sa total e PSa em m/s²; com Δt = 0,02 s desvia-se até 18 % em T = 0,05 s) e os Newmark β = 1/4 de `matching` e `spectral_matching` (Δt do registo). `matching.spectral_match` julga a convergência com este último: no exemplo dá «convergido» com um erro real de 19,5 % em T = 0,15 s.
+- Dois motores de espetro com convenções diferentes: `ResponseSpectrum` (β = 1/6 com subpassos até T/50, Sa = ω²·S_d em g), `services.build_response_spectrum` (β = 1/4 com o Δt do registo; Sa total e PSa em m/s²; com Δt = 0,02 s desvia-se até 18 % em T = 0,05 s). Os módulos de ajuste usam `ResponseSpectrum` desde a 1.4.0.
 - `spectral_matching.match_to_target` é um único fator uniforme (a mediana dos quocientes), não um ajuste; `matching.spectral_match` modifica o espetro com um ganho em frequência e conserva a fase, sem ondículas. O endpoint `/api/records/spectral-match` não é montado em `create_app()`.
 - `ASCE7Validator` é um filtro prévio (componente única, 100 % do objetivo, [0,2T1; 2T1]); a norma (ASCE 7-16/7-22 cap. 16, contrastada só com fontes secundárias) usa a média do RotD100 de 11 pares a 90 % no seu próprio intervalo de períodos.
-- `design_spectrum`: o ramo EU/SG é o elástico Tipo 1 com η = 1 dividido por q (não o espetro de cálculo do §3.2.2.5, que tem outro ramo curto e o limite β·a_g); o US infere S_S = 1,5·a_g e S_1 = 0,6·a_g, com F_a/F_v fixos por classe e sem T_L; o CO usa A_v = A_a, F_a/F_v fixos e T_L = 4 s; o AU (AS 1170.4) usa desde a 1.3.1 o C_h(T) da Tabela 6.4 para as classes Ae-Ee (`as1170_4_spectral_shape`); até à 1.3.0 era uma forma própria com um patamar de 3,3·C_h, 17 % acima da tabela na classe Ce. As expressões da tabela foram tiradas da ajuda do RAM Structural System (fonte secundária): não foram contrastadas no texto da norma. O anexo nacional de Singapura não está contrastado.
+- `design_spectrum`: o ramo EU/SG é o elástico Tipo 1 com η = 1 dividido por q (não o espetro de cálculo do §3.2.2.5, que tem outro ramo curto e o limite β·a_g); o US usa as tabelas 11.4-1 e 11.4-2 da ASCE 7-16 (fonte secundária) com `ss_g`, `s1_g` e `TL_s`; sem eles infere S_S = 1,5·a_g e S_1 = 0,6·a_g, e em nenhum caso aplica os mínimos de C_s nem o aumento do §11.4.8; o CO usa desde a 1.4.0 F_a(A_a) e F_v(A_v) das tabelas A.2.4-3 e A.2.4-4 da NSR-10 e T_L = 2,4·F_v, com A_v = A_a se não for dado `av_g`, e aplica a rampa T < T_0 também ao período fundamental; o AU (AS 1170.4) usa desde a 1.3.1 o C_h(T) da Tabela 6.4 para as classes Ae-Ee (`as1170_4_spectral_shape`); até à 1.3.0 era uma forma própria com um patamar de 3,3·C_h, 17 % acima da tabela na classe Ce. As expressões da tabela foram tiradas da ajuda do RAM Structural System (fonte secundária): não foram contrastadas no texto da norma. O anexo nacional de Singapura não está contrastado.
 - `cms_spectrum` supõe mediana ln Sa plana e σ única: fora de T* o resultado não é um espetro de cenário e nos períodos longos supera o espetro EC8.
-- `EC8Validator` limita o intervalo a [máx(0,2T1; 0,05); mín(2T1; 4)] s e publica-o em `T_range`; se a_g·S não for passado, extrai-o do objetivo (Se(0) ou extrapolação linear dos dois primeiros pontos). O critério individual de 50 % é uma recomendação sem apoio no EC8. `EC8Validator` publica os quocientes arredondados a 4 casas decimais.
+- `EC8Validator` verifica todo o intervalo [0,2T1; 2T1], publica-o em `T_range` e lança `ValueError` se o objetivo não o cobrir; rejeita conjuntos com registos repetidos (não deteta cópias cortadas, filtradas ou reamostradas); se a_g·S não for passado, extrai-o do objetivo (Se(0) ou extrapolação linear dos dois primeiros pontos). O critério individual de 50 % é uma recomendação sem apoio no EC8. `EC8Validator` publica os quocientes arredondados a 4 casas decimais.
 - Correção da linha de base: `park_otsuka` e `baseline_correction` reduzem a deriva da velocidade mas não a anulam nem corrigem o deslocamento; a atribuição «Park-Otsuka» não pôde ser contrastada.
-- Metadados dos catálogos transcritos sem contrastar com os flat-files do PEER, RENADIC e ESM; os registos do HW1 e o de L'Aquila sem caminho são ruído branco modulado com a PGA do catálogo. As chaves do cabeçalho ESM não foram contrastadas com um descarregamento real; uma unidade ESM desconhecida lê-se como cm/s². O formato PEER antigo (NGA-West1) não é lido.
-- `integration.seismodyn_bridge` não consegue chamar a assinatura atual de `seismodyn.services.analysis.run_ida` e devolve sempre o Sa(T1) de cada registo escalado; não é um IDA. `idagen` só escreve texto: `timeSeries Path` precisa de ficheiros de valores sem cabeçalho.
+- Metadados dos catálogos transcritos sem contrastar com os flat-files do PEER, RENADIC e ESM; os registos do HW1 e o de L'Aquila sem caminho são ruído branco modulado com a PGA do catálogo. O cabeçalho ESM foi testado com dois ficheiros da AFAD (mesmo formato DYNA 1.2), não com um descarregamento do ESM; uma unidade desconhecida é rejeitada.
+- `integration.seismodyn_bridge` não consegue chamar a assinatura atual de `seismodyn.services.analysis.run_ida` e devolve sempre o Sa(T1) de cada registo escalado; não é um IDA. `idagen` só escreve texto: `timeSeries Path` precisa de ficheiros de valores sem cabeçalho, e `gm_dt` é obrigatório (um comum ou um por registo). O visualizador de `web/` calcula o espetro de um sinal de demonstração, não de um registo.
 - `sap_bridge`: o `Model` canónico não guarda a função espetral nem a direção; o caso modal é exigido por tipo, não por nome. `_common/csi_types.CSIFrameForce.to_canonical_units` importa um módulo vendorizado que não existe (não é alcançável a partir da API pública).
 - Duas funções `cross_correlate` com assinaturas diferentes (`cross_correlation`, com atraso e mesmo Δt; `analysis`, coeficiente com reamostragem). g = 9,81 nuns módulos e 9,80665 noutros (diferença de 0,03 % em Arias). `SeismicRecord.synthetic` é ruído branco modulado e traz metadados de exemplo (Mw 6,5, Rjb 20 km, vs30 360 m/s).
 - O visualizador `streamlit_viewer.py` não está coberto pelos exemplos (só o seu espetro e a leitura, por teste).
@@ -913,7 +915,7 @@ Rechazos:
 ## Normas e referências
 
 - EN 1998-1:2004 §3.2.2.2 (espetro elástico, Quadros 3.2 e 3.3, contrastados com manuais de programas que os reproduzem) e §3.2.3.1.2(4) (três condições de um conjunto de acelerogramas, contrastadas com Lu, Chen e Liang 2015 e Craifaleanu e Borcia 2012); o limite β·a_g do §3.2.2.5 (β = 0,2 recomendado) contrastado com fontes secundárias; a expressão de η e o seu limite de 0,55, não contrastados.
-- ASCE 7-16/7-22 cap. 16: 11 pares e média do RotD100 ≥ 90 % do objetivo, contrastado só com fontes secundárias; §11.4 (forma do espetro) como referência do ramo simplificado.
+- ASCE 7-16/7-22 cap. 16: 11 pares e média do RotD100 ≥ 90 % do objetivo, contrastado só com fontes secundárias; §11.4 (forma do espetro) e tabelas de sítio segundo [S. K. Ghosh Associates](https://www.skghoshassociates.com/blog/a-few-things-you-need-to-know-about-the-new-site-coefficients-in-asce-7-16/), e C_s segundo o [exemplo da SkyCiv](https://skyciv.com/docs/tech-notes/loading/asce-7-16-seismic-load-calculation-example/).
 - Newmark, N. M. e Hall, W. J. (1982), *Earthquake Spectra and Design*, EERI: fatores α = c + d·ln(ξ %) e construção do espetro, contrastados com uma reprodução didática em linha (o localizador em Chopra, *Dynamics of Structures*, §6.9, não contrastado). Recorrência exata para excitação linear por troços (Nigam e Jennings; Chopra §5.2, localizador não contrastado), verificada numericamente: tende para a PGA quando T → 0 e coincide com o Newmark β = 1/6 com subpassos a ≤ 0,05 % em 0,75–4 s.
 - Arias, A. (1970), A measure of earthquake intensity; Trifunac, M. D. e Brady, A. G. (1975), A study on the duration of strong earthquake ground motion, *BSSA* 65(3).
 - Baker, J. W. e Jayaram, N. (2008), Correlation of spectral acceleration values from NGA ground motion models, *Earthquake Spectra* 24(1); Baker, J. W. (2011), Conditional mean spectrum, *J. Struct. Eng.* 137(3).

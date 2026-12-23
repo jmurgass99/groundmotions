@@ -54,6 +54,10 @@ const app = div(
   div(
     { class: "panel" },
     h2("GroundMotions 3D"),
+    span(
+      { style: "font-size:0.75rem;color:#fbbf24" },
+      "Señal de demostración: 2,5 Hz con envolvente de 6 s. No es un registro sísmico ni un espectro de proyecto."
+    ),
     div(
       { class: "control-row" },
       label(() => `PGA = ${pgaG.val.toFixed(2)} g`),

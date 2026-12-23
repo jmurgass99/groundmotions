@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.4.0 — 2026-12-23
+
+Tablas y ecuaciones de NSR-10 leídas en el Título A (Decreto Final 2010-01-13) publicado por la Sociedad Colombiana
+de Geotecnia. Las tablas de sitio y C_s de ASCE 7-16 y las condiciones de EN 1998-1 (90 % en [0,2T1; 2T1], tres
+registros, a_g·S) se han contrastado con fuentes secundarias, no con el texto de las normas.
+
+### Corregido
+- `design_spectrum("CO", …)`: F_a y F_v eran fijos por suelo y T_L = 4 s. Ahora F_a(A_a) y F_v(A_v) salen de las tablas
+  A.2.4-3 y A.2.4-4 y T_L = 2,4·F_v. Suelo E, meseta: el valor anterior era un 32 % menor con A_a = 0,1 y un 89 %
+  mayor con A_a = 0,4. Nuevo argumento `av_g` (A_v).
+- `design_spectrum("US", …)` ignoraba `importance`. Ahora multiplica (C_s = S_DS/(R/I_e)).
+- `design_spectrum("US", …)`: F_a y F_v eran fijos por clase. Ahora salen de las tablas 11.4-1 y 11.4-2 de ASCE 7-16, y
+  `ss_g`, `s1_g` y `TL_s` dan el espectro del sitio. Reproduce un ejemplo publicado (C_s = 0,0885 y 0,0645).
+- `matching.spectral_match` y `spectral_matching.match_to_target` medían Sa con un Newmark al Δt del registro y daban
+  «convergido» con un error real del 19,5 %. Ahora usan `ResponseSpectrum`; en el mismo ejemplo el error es del 9,4 %.
+- `parse_at2` no leía la cabecera de NGA-West1 («4096 0.0100 NPTS, DT») y en los ficheros de PEER tomaba por evento la
+  línea de unidades.
+- `parse_esm` leía como cm/s² cualquier unidad desconocida y como aceleración un fichero de velocidad. Ahora
+  `ParseError`, también si el pico no coincide con el de la cabecera (`PGA_CM/S^2`).
+- `EC8Validator` y `ASCE7Validator` recortaban el rango a [0,05; 4] s. Ahora comprueban [0,2T1; 2T1] completo.
+- El mismo registro repetido contaba como varios acelerogramas. Los validadores cuentan formas de onda distintas y
+  rechazan el lote con repetidos (`no_duplicates_ok`, `n_unique_records`); `RecordSelector` los omite
+  (`duplicates_skipped`). Nuevo módulo `duplicates`, que también reconoce copias recortadas, filtradas,
+  remuestreadas o desplazadas (correlación ≥ 0,90; entre nueve registros reales distintos el máximo fue 0,41).
+- `generate_ida_script` usaba un único Δt para todos los registros. `gm_dt` y `npts` admiten una lista por registro.
+- `parse_at2` y `parse_esm` aceptaban sin aviso ficheros con menos datos que NPTS/NDATA. Ahora `ParseError`.
+- Visor `web/`: Sa era una fórmula recortada sin relación con la señal (0,35 g en T = 4 s con PGA 0,35 g) e I_a salía
+  unas 96 veces menor (a en g en vez de m/s²). Ahora integra el oscilador; la señal sigue siendo de demostración.
+  `npm run build` fallaba en la comprobación de tipos. El CI prueba y compila el visor.
+
+### Cambios incompatibles
+- `IDAGenIn.gm_dt` es obligatorio (antes 0,01 s supuesto).
+- `design_spectrum("US", …)` lanza `ValueError` en suelo E donde la tabla exige estudio de sitio y avisa en suelo D con
+  S_1 ≥ 0,2 g.
+- Los validadores lanzan `ValueError` si el espectro objetivo no cubre [0,2T1; 2T1].
+
 ## 1.3.1 — 2026-11-02
 
 Fuente: Tabla 6.4 de AS 1170.4-2007 tal como la recoge la ayuda de RAM Structural System (fuente secundaria;
