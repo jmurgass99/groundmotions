@@ -9,4 +9,4 @@ POST /select (Mw 6–7,5) → 200: 3 candidatos, 2 tras filtro: SF 4.00 Mw 6.2 R
   n_T fuera de rango: 422 — 1 error(es) de validación
 
 POST /api/records/spectral-match sin registrar → 404
-Tras register_spectral_match_endpoint(app) → factor uniforme 1.0864, error máx. 24.0 %, converged = False (un solo factor: la forma no cambia)
+Tras register_spectral_match_endpoint(app) → factor uniforme 1.0817, error máx. 23.7 %, converged = False (un solo factor: la forma no cambia)

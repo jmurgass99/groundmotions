@@ -23,9 +23,11 @@ Notes
 -----
 A missing seismological field (Mw, Rjb, Rrup, vs30) is left as ``None``
 (unknown); no proxy is used (epicentral distance is not Rjb, Rjb is not
-Rrup). An unrecognised UNITS string falls back to cm/s² (the ESM
-default). The header keys have NOT been checked against a current ESM
-download: verify them at https://esm-db.eu/#/products/format.
+Rrup). A missing UNITS key means cm/s² (the ESM default); an unrecognised
+one raises ``ParseError``, as does a DATA_TYPE other than acceleration or a
+peak that disagrees with the header PGA_CM/S^2. The header keys were checked
+against two files of the Turkish AFAD archive, which use the same DYNA 1.2
+header; no file downloaded from ESM itself has been checked.
 """
 from __future__ import annotations
 from pathlib import Path
@@ -49,14 +51,13 @@ def _to_g(value: float, unit: str) -> float:
     u = unit.strip().lower().replace(" ", "")
     if u in ("g",):
         return value
-    if u in ("cm/s^2", "cm/s2", "gal"):
+    if u in ("cm/s^2", "cm/s2", "cm/s²", "gal", "cm/sn2", "cm/sn^2"):
         return value / (_G * 100.0)
-    if u in ("m/s^2", "m/s2"):
+    if u in ("m/s^2", "m/s2", "m/s²"):
         return value / _G
     if u in ("mg",):
         return value * 1.0e-3
-    # Default fallback: assume cm/s² (ESM standard)
-    return value / (_G * 100.0)
+    raise ParseError(f"Unrecognised UNITS in ESM header: {unit!r}")
 
 
 def parse_esm(filepath: str | Path,
@@ -96,6 +97,10 @@ def parse_esm(filepath: str | Path,
             break
         except ValueError:
             continue
+
+    data_type = hdr.get("DATA_TYPE", "ACCELERATION").upper()
+    if not data_type.startswith("ACC"):
+        raise ParseError(f"DATA_TYPE is {data_type!r}, not acceleration: {filepath}")
 
     dt = float(hdr.get("SAMPLING_INTERVAL_S", hdr.get("SAMPLING_INTERVAL", 0)) or 0)
     if dt <= 0:
@@ -144,6 +149,15 @@ def parse_esm(filepath: str | Path,
             return float(hdr[k])
         except (KeyError, TypeError, ValueError):
             return None
+
+    pga_hdr = _f("PGA_CM/S^2")
+    if pga_hdr:
+        pga = float(np.max(np.abs(a))) * _G * 100.0
+        if abs(pga - abs(pga_hdr)) > 0.02 * abs(pga_hdr):
+            raise ParseError(
+                f"Peak of the data ({pga:.4g} cm/s²) disagrees with the header "
+                f"PGA_CM/S^2 ({pga_hdr:g}): wrong UNITS or altered file: {filepath}"
+            )
 
     fm  = hdr.get("FOCAL_MECHANISM", "").upper().strip()
     meta = metadata or RecordMetadata(

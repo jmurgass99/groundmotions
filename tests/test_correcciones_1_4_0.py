@@ -83,10 +83,10 @@ def test_av_solo_tiene_sentido_en_nsr10() -> None:
 # US: factor de importancia
 # ---------------------------------------------------------------------------
 def test_us_aplica_la_importancia() -> None:
-    """Cs = S_DS/(R/I_e), ASCE 7 §12.8.1.1 (ecuación de memoria, no contrastada
-    en la norma). B, a_g = 0,4: S_DS = 2/3·1,0·0,6 = 0,4 g; I_e = 1,5, R = 8 ->
-    0,075 g. Antes I_e se ignoraba: 0,05 g."""
-    assert _sa("US", 0.4, 0.3, "B", importance=1.5, R_or_q=8.0) == pytest.approx(0.075)
+    """Cs = S_DS/(R/I_e), Ec. 12.8-2 de ASCE 7-16 según el ejemplo de SkyCiv.
+    B, a_g = 0,4: S_DS = 2/3·0,9·0,6 = 0,36 g; I_e = 1,5, R = 8 -> 0,0675 g.
+    Antes I_e se ignoraba."""
+    assert _sa("US", 0.4, 0.3, "B", importance=1.5, R_or_q=8.0) == pytest.approx(0.0675)
 
 
 # ---------------------------------------------------------------------------

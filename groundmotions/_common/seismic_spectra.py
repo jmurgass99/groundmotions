@@ -5,8 +5,9 @@ EU:  EN 1998-1 §3.2.2.2 (espectro elástico Tipo 1, η = 1) o §3.2.2.5
      (espectro de cálculo con rama 0–T_B de Ec. 3.13 y cota inferior β·a_g
      cuando ``design_spectrum_ec8=True``).
 SG:  igual que EU.
-US:  forma de ASCE 7-22 §11.4 con S_S = 1,5·a_g y S_1 = 0,6·a_g inferidos,
-     F_a/F_v por clase de suelo.
+US:  ASCE 7-16 §11.4 con F_a(S_S) y F_v(S_1) de las tablas 11.4-1 y 11.4-2.
+     S_S, S_1 y T_L se dan con ``ss_g``, ``s1_g`` y ``TL_s``; sin S_S y S_1 se
+     infieren de a_g (1,5·a_g y 0,6·a_g), solo para comparar formas.
 CO:  NSR-10 §A.2.6.1 con F_a(A_a) y F_v(A_v) de las tablas A.2.4-3 y A.2.4-4 y
      T_L = 2,4·F_v. Si no se da ``av_g`` se toma A_v = A_a.
 AU:  AS 1170.4-2007 §6.4, Ch(T) de la Tabla 6.4 por clase Ae-Ee (rampa hasta
@@ -16,6 +17,7 @@ Devuelve Sa en m/s². Una clase de suelo desconocida lanza ValueError.
 """
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 from typing import Literal
 
@@ -36,6 +38,9 @@ class SpectrumInput:
     design_spectrum_ec8: bool = False  # Si True en EU/SG, aplica EN 1998-1 §3.2.2.5 (cota beta*ag)
     beta_ec8: float = 0.20             # Factor de límite inferior EN 1998-1 §3.2.2.5(4)P
     av_g: float | None = None          # A_v de NSR-10 (solo CO); None = A_a
+    ss_g: float | None = None          # S_S de ASCE 7 (solo US)
+    s1_g: float | None = None          # S_1 de ASCE 7 (solo US)
+    TL_s: float | None = None          # T_L de ASCE 7 (solo US)
 
 
 def _soil(inp: SpectrumInput, table: dict) -> str:
@@ -87,27 +92,79 @@ def _eu_sg_spectrum(periods: np.ndarray, inp: SpectrumInput,
     return Sa
 
 
+# ASCE 7-16, tablas 11.4-1 (F_a según S_S) y 11.4-2 (F_v según S_1), con los
+# valores que reproduce S. K. Ghosh Associates (tablas del IBC 2018 y Suplemento 1
+# de ASCE 7-16); fuente secundaria, la norma no se ha consultado. ``None`` = la
+# tabla publicada remite a §11.4.8 (estudio de sitio).
+_ASCE7_SS = (0.25, 0.5, 0.75, 1.0, 1.25, 1.5)
+_ASCE7_S1 = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6)
+ASCE7_16_TABLE_11_4_1_FA: dict[str, tuple[float | None, ...]] = {
+    "A": (0.8, 0.8, 0.8, 0.8, 0.8, 0.8),
+    "B": (0.9, 0.9, 0.9, 0.9, 0.9, 0.9),
+    "C": (1.3, 1.3, 1.2, 1.2, 1.2, 1.2),
+    "D": (1.6, 1.4, 1.2, 1.1, 1.0, 1.0),
+    "E": (2.4, 1.7, 1.3, None, None, None),
+}
+ASCE7_16_TABLE_11_4_2_FV: dict[str, tuple[float | None, ...]] = {
+    "A": (0.8, 0.8, 0.8, 0.8, 0.8, 0.8),
+    "B": (0.8, 0.8, 0.8, 0.8, 0.8, 0.8),
+    "C": (1.5, 1.5, 1.5, 1.5, 1.5, 1.4),
+    "D": (2.4, 2.2, 2.0, 1.9, 1.8, 1.7),
+    "E": (4.2, None, None, None, None, None),
+}
+
+
+def _site_factor(x: float, xs: tuple[float, ...], row: tuple[float | None, ...],
+                 label: str) -> float:
+    """Interpolación lineal saturada; ValueError si toca una celda sin valor."""
+    ys = [np.nan if y is None else y for y in row]
+    x = min(max(x, xs[0]), xs[-1])
+    i = min(int(np.searchsorted(xs, x, side="left")), len(xs) - 1)
+    value = ys[i] if x == xs[i] else float(np.interp(x, xs[i - 1:i + 1], ys[i - 1:i + 1]))
+    if np.isnan(value):
+        raise ValueError(f"{label}: ASCE 7-16 §11.4.8 exige un estudio de sitio, no hay valor tabulado")
+    return float(value)
+
+
+def asce7_site_factors(ss_g: float, s1_g: float, soil: str) -> tuple[float, float]:
+    """(F_a, F_v) de ASCE 7-16 interpolados en las tablas 11.4-1 y 11.4-2."""
+    return (_site_factor(ss_g, _ASCE7_SS, ASCE7_16_TABLE_11_4_1_FA[soil], f"F_a, suelo {soil}, S_S = {ss_g:g} g"),
+            _site_factor(s1_g, _ASCE7_S1, ASCE7_16_TABLE_11_4_2_FV[soil], f"F_v, suelo {soil}, S_1 = {s1_g:g} g"))
+
+
 def _us_spectrum(periods: np.ndarray, inp: SpectrumInput) -> np.ndarray:
-    """ASCE 7-22 §11.4 simplificado."""
-    Ss_g = 1.5 * inp.ag_g          # aproximación si no se conoce Ss
-    S1_g = 0.6 * inp.ag_g
-    Fa_table = {"A": 0.8, "B": 1.0, "C": 1.2, "D": 1.4, "E": 1.7}
-    Fv_table = {"A": 0.8, "B": 1.0, "C": 1.5, "D": 1.9, "E": 2.4}
-    soil = _soil(inp, Fa_table)
-    Fa = Fa_table[soil]
-    Fv = Fv_table[soil]
+    """ASCE 7-16 §11.4 dividido por R/I_e, sin las cotas mínimas de C_s de §12.8.1.1.
+
+    Con ``ss_g`` y ``s1_g`` (mapas del USGS) es el espectro de diseño del sitio.
+    Sin ellos se infieren de a_g (S_S = 1,5·a_g, S_1 = 0,6·a_g): solo sirve para
+    comparar formas. Sin ``TL_s`` no hay rama 1/T², que queda del lado seguro.
+    """
+    if (inp.ss_g is None) != (inp.s1_g is None):
+        raise ValueError("ss_g y s1_g se dan juntos")
+    Ss_g = 1.5 * inp.ag_g if inp.ss_g is None else inp.ss_g
+    S1_g = 0.6 * inp.ag_g if inp.s1_g is None else inp.s1_g
+    if inp.TL_s is not None and inp.TL_s <= 0:
+        raise ValueError("TL_s debe ser > 0")
+    soil = _soil(inp, ASCE7_16_TABLE_11_4_1_FA)
+    Fa, Fv = asce7_site_factors(Ss_g, S1_g, soil)
+    if soil == "D" and S1_g >= 0.2:
+        warnings.warn("ASCE 7-16 §11.4.8: suelo D con S_1 >= 0,2 g exige estudio de sitio salvo excepción; "
+                      "el espectro usa F_v tabulado sin el aumento de la excepción", UserWarning, stacklevel=4)
     SDS = (2/3) * Fa * Ss_g
     SD1 = (2/3) * Fv * S1_g
     Ts = SD1 / max(SDS, 1e-9)
     T0 = 0.2 * Ts
+    TL = np.inf if inp.TL_s is None else inp.TL_s
     Sa = np.zeros_like(periods, dtype=float)
     for i, T in enumerate(periods):
         if T <= T0 and T0 > 0:
             val = 0.4 * SDS + 0.6 * SDS * T / T0
         elif T <= Ts:
             val = SDS
-        else:
+        elif T <= TL:
             val = SD1 / T
+        else:
+            val = SD1 * TL / (T * T)
         # I_e entra dividiendo a R: Cs = S_DS/(R/I_e). Antes se ignoraba.
         Sa[i] = val * inp.importance * 9.80665 / inp.R_or_q
     return Sa
@@ -219,6 +276,8 @@ def multi_code_spectrum(periods: np.ndarray, inp: SpectrumInput) -> np.ndarray:
     periods = np.asarray(periods, dtype=float)
     if inp.av_g is not None and inp.code != "CO":
         raise ValueError(f"av_g solo se usa en NSR-10 (CO), no en {inp.code}")
+    if inp.code != "US" and (inp.ss_g, inp.s1_g, inp.TL_s) != (None, None, None):
+        raise ValueError(f"ss_g, s1_g y TL_s solo se usan en ASCE 7 (US), no en {inp.code}")
     if inp.code in ("EU", "SG"):
         return _eu_sg_spectrum(periods, inp)
     if inp.code == "US":
@@ -230,5 +289,6 @@ def multi_code_spectrum(periods: np.ndarray, inp: SpectrumInput) -> np.ndarray:
     raise ValueError(f"Código '{inp.code}' no soportado")
 
 
-__all__ = ["AS1170_4_TABLE_6_4", "NSR10_TABLE_A_2_4_3_FA", "NSR10_TABLE_A_2_4_4_FV",
+__all__ = ["AS1170_4_TABLE_6_4", "ASCE7_16_TABLE_11_4_1_FA", "ASCE7_16_TABLE_11_4_2_FV",
+           "asce7_site_factors", "NSR10_TABLE_A_2_4_3_FA", "NSR10_TABLE_A_2_4_4_FV",
            "nsr10_site_factors", "SpectrumCode", "SpectrumInput", "as1170_4_spectral_shape", "multi_code_spectrum"]
