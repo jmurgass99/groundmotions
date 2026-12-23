@@ -52,7 +52,8 @@ def parse_at2(filepath: str | Path,
     FileNotFoundError
         If the file does not exist.
     ValueError
-        If no DT can be parsed or no numeric data is found.
+        If no DT can be parsed, no numeric data is found, or the file holds
+        fewer values than NPTS declares (truncated file).
     """
     filepath = Path(filepath)
     if not filepath.exists():
@@ -96,6 +97,11 @@ def parse_at2(filepath: str | Path,
     if not accels:
         raise ParseError(f"No numeric data found in AT2 file: {filepath}")
 
+    if npts is not None and len(accels) < npts:
+        raise ParseError(
+            f"Truncated AT2 file: header declares NPTS={npts} but only "
+            f"{len(accels)} values were read: {filepath}"
+        )
     if npts is not None and len(accels) > npts:
         accels = accels[:npts]
 

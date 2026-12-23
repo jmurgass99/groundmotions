@@ -1,14 +1,12 @@
 import type { GroundMotionResult, SemanticSpectralBand } from "../data-model.ts";
 import { getSpectralGridMesh } from "../mesh/getMesh.ts";
+import { G_MPS2, demoSignal, peakDisplacementM } from "./sdofSpectrum.ts";
 
 // Binario WebAssembly compilado desde sdofSpectrum.cpp
 const WASM_B64 =
   "AGFzbQEAAAABDQJgAnx8AXxgAnx8AXwDAwIAAQUDAQABByYCEXNkb2ZBbXBsaWZpY2F0aW9uAAAOYXJpYXNJbmNyZW1lbnQAAQpjAkwARAAAAAAAAPA/RAAAAAAAAPA/IAAgAKKhRAAAAAAAAPA/IAAgAKKhokQAAAAAAAAAQCABoiAAokQAAAAAAAAAQCABoiAAoqKgn6MLFABEc5qqIKuAxD8gAKIgAKIgAaIL";
 
-function decodeBase64(b64: string): Uint8Array {
-  if (typeof Buffer !== "undefined") {
-    return new Uint8Array(Buffer.from(b64, "base64"));
-  }
+function decodeBase64(b64: string) {
   const bin = atob(b64);
   const out = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
@@ -17,7 +15,7 @@ function decodeBase64(b64: string): Uint8Array {
 
 export interface SdofWasmExports {
   sdofAmplification: (r: number, zeta: number) => number;
-  ariasIncrement: (accG: number, dtS: number) => number;
+  ariasIncrement: (accMps2: number, dtS: number) => number;
 }
 
 let cachedExports: SdofWasmExports | null = null;
@@ -38,31 +36,20 @@ export async function solveGroundMotionsWasm(
   const wasm = await initSdofWasm();
   const { nodes, mapping } = getSpectralGridMesh(bands, periodsPerBand);
 
-  // Registro sísmico sintético impulsivo + armónico (f_p = 2.5 Hz, T_p = 0.40 s)
   const dtS = 0.01;
-  const tTotalS = 6.0;
-  const nSteps = Math.floor(tTotalS / dtS);
-  let ariasIaMps = 0;
+  const accG = demoSignal(pgaG, dtS);
 
-  for (let i = 0; i < nSteps; i++) {
-    const t = i * dtS;
-    const envelope = Math.sin((Math.PI * t) / tTotalS);
-    const acc = pgaG * envelope * Math.sin(2 * Math.PI * 2.5 * t);
-    ariasIaMps += wasm.ariasIncrement(acc, dtS);
-  }
+  // El kernel aplica π/(2g)·a²·dt: a va en m/s². Antes se le pasaba en g e I_a salía g² ≈ 96 veces menor.
+  let ariasIaMps = 0;
+  for (const a of accG) ariasIaMps += wasm.ariasIncrement(a * G_MPS2, dtS);
 
   let maxSaG = 0;
-  let peakPeriodS = 0.4;
-  const tDominant = 0.42;
-
+  let peakPeriodS = nodes[0]?.periodS ?? 0;
   for (const n of nodes) {
-    const r = tDominant / Math.max(n.periodS, 0.02);
-    // Amplificación con factor de coherencia acotado
-    const rawAmp = wasm.sdofAmplification(Math.min(1.8, Math.max(0.2, r)), dampingRatio);
-    n.amplification = Math.min(4.8, Math.max(1.0, rawAmp * 0.42));
-    n.saG = pgaG * n.amplification;
-    n.sdM = (n.saG * 9.80665) / (n.omegaRadS * n.omegaRadS);
+    n.sdM = peakDisplacementM(accG, dtS, n.periodS, dampingRatio);
     n.svMps = n.omegaRadS * n.sdM;
+    n.saG = (n.omegaRadS * n.svMps) / G_MPS2;
+    n.amplification = pgaG > 0 ? n.saG / pgaG : 0;
 
     if (n.saG > maxSaG) {
       maxSaG = n.saG;

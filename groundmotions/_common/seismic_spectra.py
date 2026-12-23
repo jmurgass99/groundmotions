@@ -7,7 +7,8 @@ EU:  EN 1998-1 §3.2.2.2 (espectro elástico Tipo 1, η = 1) o §3.2.2.5
 SG:  igual que EU.
 US:  forma de ASCE 7-22 §11.4 con S_S = 1,5·a_g y S_1 = 0,6·a_g inferidos,
      F_a/F_v por clase de suelo.
-CO:  forma de NSR-10 §A.2.6 con A_v = A_a, F_a/F_v por clase y T_L = 4 s.
+CO:  NSR-10 §A.2.6.1 con F_a(A_a) y F_v(A_v) de las tablas A.2.4-3 y A.2.4-4 y
+     T_L = 2,4·F_v. Si no se da ``av_g`` se toma A_v = A_a.
 AU:  AS 1170.4-2007 §6.4, Ch(T) de la Tabla 6.4 por clase Ae-Ee (rampa hasta
      0,1 s, meseta, rama c/T hasta 1,5 s y rama d/T² después).
 
@@ -34,6 +35,7 @@ class SpectrumInput:
     Mw: float = 7.5                # AU usa M_w en spectrum hazard
     design_spectrum_ec8: bool = False  # Si True en EU/SG, aplica EN 1998-1 §3.2.2.5 (cota beta*ag)
     beta_ec8: float = 0.20             # Factor de límite inferior EN 1998-1 §3.2.2.5(4)P
+    av_g: float | None = None          # A_v de NSR-10 (solo CO); None = A_a
 
 
 def _soil(inp: SpectrumInput, table: dict) -> str:
@@ -106,7 +108,8 @@ def _us_spectrum(periods: np.ndarray, inp: SpectrumInput) -> np.ndarray:
             val = SDS
         else:
             val = SD1 / T
-        Sa[i] = val * 9.80665 / inp.R_or_q
+        # I_e entra dividiendo a R: Cs = S_DS/(R/I_e). Antes se ignoraba.
+        Sa[i] = val * inp.importance * 9.80665 / inp.R_or_q
     return Sa
 
 
@@ -152,20 +155,48 @@ def _au_spectrum(periods: np.ndarray, inp: SpectrumInput) -> np.ndarray:
     return Sa
 
 
+# NSR-10 Título A, tablas A.2.4-3 (F_a según A_a) y A.2.4-4 (F_v según A_v).
+# Leídas en el Decreto Final 2010-01-13 publicado por la Sociedad Colombiana de
+# Geotecnia. Las columnas extremas son «<= 0,1» y «>= 0,5»; entre columnas la
+# norma permite interpolar linealmente (A.2.4.5.5 y A.2.4.5.6).
+_NSR10_A = (0.1, 0.2, 0.3, 0.4, 0.5)
+NSR10_TABLE_A_2_4_3_FA: dict[str, tuple[float, ...]] = {
+    "A": (0.8, 0.8, 0.8, 0.8, 0.8),
+    "B": (1.0, 1.0, 1.0, 1.0, 1.0),
+    "C": (1.2, 1.2, 1.1, 1.0, 1.0),
+    "D": (1.6, 1.4, 1.2, 1.1, 1.0),
+    "E": (2.5, 1.7, 1.2, 0.9, 0.9),
+}
+NSR10_TABLE_A_2_4_4_FV: dict[str, tuple[float, ...]] = {
+    "A": (0.8, 0.8, 0.8, 0.8, 0.8),
+    "B": (1.0, 1.0, 1.0, 1.0, 1.0),
+    "C": (1.7, 1.6, 1.5, 1.4, 1.3),
+    "D": (2.4, 2.0, 1.8, 1.6, 1.5),
+    "E": (3.5, 3.2, 2.8, 2.4, 2.4),
+}
+
+
+def nsr10_site_factors(Aa: float, Av: float, soil: str) -> tuple[float, float]:
+    """(F_a, F_v) de NSR-10; ``np.interp`` satura en las columnas extremas."""
+    return (float(np.interp(Aa, _NSR10_A, NSR10_TABLE_A_2_4_3_FA[soil])),
+            float(np.interp(Av, _NSR10_A, NSR10_TABLE_A_2_4_4_FV[soil])))
+
+
 def _co_spectrum(periods: np.ndarray, inp: SpectrumInput) -> np.ndarray:
-    """NSR-10 §A.2.6 — espectro de diseño Sa = α·Aa·Fa·I"""
-    Fa_table = {"A": 0.8, "B": 1.0, "C": 1.2, "D": 1.5, "E": 1.7}
-    Fv_table = {"A": 0.8, "B": 1.0, "C": 1.5, "D": 2.0, "E": 2.5}
-    soil = _soil(inp, Fa_table)
-    Fa = Fa_table[soil]
-    Fv = Fv_table[soil]
+    """NSR-10 §A.2.6.1, ecuaciones A.2.6-1 a A.2.6-7 (Sa en m/s², dividido por R).
+
+    La rampa T < T_0 (A.2.6.1.3) la norma solo la admite en análisis dinámico
+    para periodos distintos del fundamental; aquí se aplica siempre.
+    """
+    soil = _soil(inp, NSR10_TABLE_A_2_4_3_FA)
     Aa = inp.ag_g
-    Av = Aa
+    Av = Aa if inp.av_g is None else inp.av_g
+    Fa, Fv = nsr10_site_factors(Aa, Av, soil)
     SDS = 2.5 * Aa * Fa * inp.importance
     SD1 = 1.2 * Av * Fv * inp.importance
     Tc = SD1 / max(SDS, 1e-9)
-    T0 = 0.2 * Tc
-    TL = 4.0  # transición a largo periodo (NSR-10 A.2.6.1.3)
+    T0 = 0.1 * Av * Fv / max(Aa * Fa, 1e-9)   # Ec. A.2.6-6
+    TL = 2.4 * Fv                             # Ec. A.2.6-4
     Sa = np.zeros_like(periods, dtype=float)
     for i, T in enumerate(periods):
         if T <= T0 and T0 > 0:
@@ -186,6 +217,8 @@ def multi_code_spectrum(periods: np.ndarray, inp: SpectrumInput) -> np.ndarray:
     Returns Sa(T) en m/s² (reducido por R o q).
     """
     periods = np.asarray(periods, dtype=float)
+    if inp.av_g is not None and inp.code != "CO":
+        raise ValueError(f"av_g solo se usa en NSR-10 (CO), no en {inp.code}")
     if inp.code in ("EU", "SG"):
         return _eu_sg_spectrum(periods, inp)
     if inp.code == "US":
@@ -197,4 +230,5 @@ def multi_code_spectrum(periods: np.ndarray, inp: SpectrumInput) -> np.ndarray:
     raise ValueError(f"Código '{inp.code}' no soportado")
 
 
-__all__ = ["AS1170_4_TABLE_6_4", "SpectrumCode", "SpectrumInput", "as1170_4_spectral_shape", "multi_code_spectrum"]
+__all__ = ["AS1170_4_TABLE_6_4", "NSR10_TABLE_A_2_4_3_FA", "NSR10_TABLE_A_2_4_4_FV",
+           "nsr10_site_factors", "SpectrumCode", "SpectrumInput", "as1170_4_spectral_shape", "multi_code_spectrum"]

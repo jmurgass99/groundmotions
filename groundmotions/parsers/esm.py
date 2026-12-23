@@ -31,6 +31,7 @@ from __future__ import annotations
 from pathlib import Path
 import numpy as np
 
+from ..exceptions import ParseError
 from ..record import SeismicRecord, RecordMetadata
 
 _G = 9.80665  # m/s²
@@ -121,6 +122,11 @@ def parse_esm(filepath: str | Path,
             break
     if not raw:
         raise ValueError(f"No numeric data found in ESM file: {filepath}")
+    if npts and len(raw) < npts:
+        raise ParseError(
+            f"Truncated ESM file: header declares NDATA={npts} but only "
+            f"{len(raw)} values were read: {filepath}"
+        )
     if npts and len(raw) > npts:
         raw = raw[:npts]
 

@@ -19,6 +19,20 @@ from __future__ import annotations
 import numpy as np
 from dataclasses import dataclass
 
+from .duplicates import find_duplicates
+
+
+def _period_range(T1: float, target_T: np.ndarray) -> tuple[float, float]:
+    """[0,2T1; 2T1] completo. Antes se recortaba a [0,05; 4] s y un lote que
+    incumplía por encima de 4 s salía «ok»."""
+    lo, hi = 0.2 * T1, 2.0 * T1
+    if target_T.min() > lo + 1e-9 or target_T.max() < hi - 1e-9:
+        raise ValueError(
+            f"El espectro objetivo ({target_T.min():g}-{target_T.max():g} s) no cubre "
+            f"el rango de comprobación [0,2T1; 2T1] = [{lo:g}; {hi:g}] s"
+        )
+    return lo, hi
+
 
 @dataclass
 class EC8Validator:
@@ -45,8 +59,7 @@ class EC8Validator:
     def __post_init__(self) -> None:
         self.target_T  = np.asarray(self.target_T,  dtype=float)
         self.target_Se = np.asarray(self.target_Se, dtype=float)
-        self.T_low  = max(0.2 * self.T1, 0.05)
-        self.T_high = min(2.0 * self.T1, 4.0)
+        self.T_low, self.T_high = _period_range(self.T1, self.target_T)
 
     def _agS(self) -> tuple[float, str]:
         """a_g·S [g] para la condición (b) y de dónde sale."""
@@ -65,10 +78,14 @@ class EC8Validator:
         Check EC8 §3.2.3.1 requirements for a set of scaled records.
 
         Criteria:
-        1. n_records ≥ 3                                   (mandatory)
+        1. n_records ≥ 3, counting DISTINCT waveforms      (mandatory)
         2. Mean scaled Sa(T) ≥ 0.9 × Se(T) for all T in [0.2T1, 2T1]  (mandatory)
         3. (Optional) No individual Sa(T) < 0.5 × Se(T)    (advisory)
         4. Mean PGA of the scaled records ≥ a_g·S          (mandatory)
+
+        A repeated waveform (same record, whatever its scale factor) also
+        fails the set through ``no_duplicates_ok``: it is weighted twice in
+        the mean. This is a requirement of this package, not EC8 wording.
 
         Returns
         -------
@@ -91,7 +108,9 @@ class EC8Validator:
         Sa_mean   = np.mean(Sa_matrix, axis=0) if n > 0 else np.zeros_like(T_range)
 
         # Criterion 1: n_records
-        cr1_ok = n >= 3
+        duplicates = find_duplicates(records)
+        n_unique = n - len(duplicates)
+        cr1_ok = n_unique >= 3
         n_required = 3
 
         # Criterion 2: mean ≥ 0.9 × Se(T)
@@ -119,7 +138,7 @@ class EC8Validator:
         # La salida dice cuales son cuales (`mandatory_criteria`,
         # `advisory_criteria`): quien lea `cr3_individual_50pct_ok: False`
         # junto a `all_criteria_ok: True` sabe que es correcto.
-        overall_ok = cr1_ok and cr2_ok and cr4_ok
+        overall_ok = cr1_ok and cr2_ok and cr4_ok and not duplicates
 
         # T where mean falls below 0.9×Se
         deficit_T = T_range[Sa_mean < 0.9 * Se_range].tolist()
@@ -129,7 +148,11 @@ class EC8Validator:
             "T1": self.T1,
             "T_range": [self.T_low, self.T_high],
             "n_records": n,
+            "n_unique_records": n_unique,
             "n_required": n_required,
+            "no_duplicates_ok": not duplicates,
+            "duplicate_records": [
+                {"index": i, "duplicate_of": j} for i, j in duplicates.items()],
             "cr1_n_records_ok": cr1_ok,
             "cr2_mean_90pct_ok": cr2_ok,
             "cr2_min_ratio": round(min_ratio_mean, 4),
@@ -180,8 +203,7 @@ class ASCE7Validator:
     def __post_init__(self) -> None:
         self.target_T = np.asarray(self.target_T, dtype=float)
         self.target_Sa_mcer = np.asarray(self.target_Sa_mcer, dtype=float)
-        self.T_low  = max(0.2 * self.T1, 0.05)
-        self.T_high = min(2.0 * self.T1, 4.0)
+        self.T_low, self.T_high = _period_range(self.T1, self.target_T)
 
     def validate(self, records: list, SFs: list[float],
                  n_check: int = 50) -> dict:
@@ -206,18 +228,21 @@ class ASCE7Validator:
 
         min_ratio = float(np.min(Sa_mean / Sa_mcer)) if np.any(Sa_mcer > 0) else 0
         cr_mean_ok = min_ratio >= 1.0
-        cr_n_ok    = n >= 11
+        duplicates = find_duplicates(records)
+        cr_n_ok    = n - len(duplicates) >= 11
 
         return {
             "code": "ASCE 7-22 §16.2",
             "T1": self.T1,
             "T_range": [self.T_low, self.T_high],
             "n_records": n,
+            "n_unique_records": n - len(duplicates),
             "n_required": 11,
+            "no_duplicates_ok": not duplicates,
             "cr1_n_records_ok": cr_n_ok,
             "cr2_mean_ge_mcer_ok": cr_mean_ok,
             "cr2_min_ratio": round(min_ratio, 4),
-            "all_criteria_ok": cr_n_ok and cr_mean_ok,
+            "all_criteria_ok": cr_n_ok and cr_mean_ok and not duplicates,
             "scope": ("screening: single-component mean >= 100 % of target; "
                       "the standard uses RotD100 of pairs >= 90 %"),
         }

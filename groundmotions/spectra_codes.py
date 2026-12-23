@@ -16,11 +16,13 @@ def design_spectrum(
     R_or_q: float = 1.0,
     design_spectrum_ec8: bool = False,
     beta_ec8: float = 0.20,
+    av_g: float | None = None,
 ) -> dict:
     """Devuelve {'periods', 'Sa_m_per_s2', 'code'}.
 
     Sa en m/s². Si ``design_spectrum_ec8=True`` en EU/SG, aplica las ecuaciones
     del espectro de cálculo EN 1998-1 §3.2.2.5 con cota inferior ``beta_ec8 * a_g``.
+    ``av_g`` es el A_v de NSR-10 (solo ``code="CO"``); sin él se toma A_v = A_a.
     """
     from ._common.seismic_spectra import SpectrumInput, multi_code_spectrum
 
@@ -30,7 +32,7 @@ def design_spectrum(
         code=code, ag_g=ag_g, soil_class=soil_class,
         importance=importance, R_or_q=R_or_q,
         design_spectrum_ec8=design_spectrum_ec8,
-        beta_ec8=beta_ec8,
+        beta_ec8=beta_ec8, av_g=av_g,
     ))
     return {
         "periods": periods.tolist(),

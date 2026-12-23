@@ -52,7 +52,7 @@ __all__ = [
     "RecordError", "ParseError", "ScalingError", "SelectionError",
     "CodeError", "DependencyError",
 ]
-__version__ = "1.3.1"
+__version__ = "1.4.0"
 
 from . import sap_bridge
 

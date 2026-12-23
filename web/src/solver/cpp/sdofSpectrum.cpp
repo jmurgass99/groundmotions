@@ -8,9 +8,8 @@ extern "C" {
     return 1.0 / std::sqrt(denom2);
   }
 
-  double ariasIncrement(double acc_g, double dt_s) {
-    // (π / (2 * g)) * (acc_g * g)^2 * dt_s = (π * g / 2) * acc_g^2 * dt_s
-    // con factor 0.16017665 en unidades normalizadas
-    return 0.16017665 * acc_g * acc_g * dt_s;
+  // Incremento de Arias π/(2g)·a²·dt con a en m/s² (π/(2·9,80665) = 0,16017665)
+  double ariasIncrement(double acc_mps2, double dt_s) {
+    return 0.16017665 * acc_mps2 * acc_mps2 * dt_s;
   }
 }
